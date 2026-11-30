@@ -13,10 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -77,6 +80,7 @@ private fun TrackerDeliveryShippingConfirmDialogContent(
                 text = "운송장 정보 확인",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             CloseButton(onClick = onDismiss)
         }
@@ -107,7 +111,9 @@ private fun TrackerDeliveryShippingConfirmDialogContent(
 @Composable
 private fun ReadOnlyField(label: String, value: String) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
@@ -119,10 +125,12 @@ private fun ReadOnlyField(label: String, value: String) {
                 style = BookiiBookiiTheme.typography.regular16,
                 color = BookiiBookiiTheme.colors.grey900,
             )
+            // 읽기 전용이라 필수 표시는 읽지 않는다
             Text(
                 text = "*",
                 style = BookiiBookiiTheme.typography.regular14,
                 color = BookiiBookiiTheme.colors.uiMain,
+                modifier = Modifier.a11yHidden(),
             )
         }
         Box(

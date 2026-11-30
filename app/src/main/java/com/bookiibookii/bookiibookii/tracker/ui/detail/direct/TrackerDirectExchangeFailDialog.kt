@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -69,6 +70,7 @@ private fun TrackerDirectExchangeFailDialogContent(
                 text = "책을 교환하지 못했나요?",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             CloseButton(onClick = onDismiss)
         }

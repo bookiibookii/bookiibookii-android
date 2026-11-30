@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -24,11 +25,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -99,6 +108,7 @@ private fun TrackerReadingPeriodEditDialogContent(
                 text = "예상 독서 기간 수정",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             CloseButton(onClick = onDismiss)
         }
@@ -118,12 +128,12 @@ private fun TrackerReadingPeriodEditDialogContent(
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .clickable { displayMonth = displayMonth.minusMonths(1) },
+                    .clickable(role = Role.Button) { displayMonth = displayMonth.minusMonths(1) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron),
-                    contentDescription = "이전 달",
+                    contentDescription = A11yLabels.PREVIOUS_MONTH,
                     tint = BookiiBookiiTheme.colors.black,
                     modifier = Modifier.size(28.dp),
                 )
@@ -136,12 +146,12 @@ private fun TrackerReadingPeriodEditDialogContent(
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .clickable { displayMonth = displayMonth.plusMonths(1) },
+                    .clickable(role = Role.Button) { displayMonth = displayMonth.plusMonths(1) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron),
-                    contentDescription = "다음 달",
+                    contentDescription = A11yLabels.NEXT_MONTH,
                     tint = BookiiBookiiTheme.colors.black,
                     modifier = Modifier
                         .size(28.dp)
@@ -208,6 +218,7 @@ private fun TrackerReadingPeriodEditDialogContent(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
+                modifier = Modifier.semantics(mergeDescendants = true) { },
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
@@ -219,6 +230,7 @@ private fun TrackerReadingPeriodEditDialogContent(
                     text = "|",
                     style = BookiiBookiiTheme.typography.regular14,
                     color = BookiiBookiiTheme.colors.grey700,
+                    modifier = Modifier.a11yHidden(),
                 )
                 Text(
                     text = originalDate?.let { "${it.format(DATE_FORMATTER)}." } ?: "-",
@@ -227,6 +239,7 @@ private fun TrackerReadingPeriodEditDialogContent(
                 )
             }
             Row(
+                modifier = Modifier.semantics(mergeDescendants = true) { },
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
@@ -238,6 +251,7 @@ private fun TrackerReadingPeriodEditDialogContent(
                     text = "|",
                     style = BookiiBookiiTheme.typography.regular14,
                     color = BookiiBookiiTheme.colors.grey700,
+                    modifier = Modifier.a11yHidden(),
                 )
                 val selected = selectedDate
                 if (selected == null) {
@@ -271,6 +285,7 @@ private fun TrackerReadingPeriodEditDialogContent(
                 style = if (selectedDate != null) CardButtonStyle.Main else CardButtonStyle.Grey,
                 onClick = { selectedDate?.let(onConfirm) },
                 modifier = Modifier.weight(1f),
+                enabled = selectedDate != null,
             )
         }
     }
@@ -319,11 +334,26 @@ private fun DayCellView(
         Color.Transparent
     }
 
+    // 선택됨은 Role 로 시스템이 읽는다. 선택 안 된 칸만 오늘 · 기존 종료일 상태를 덧붙인다
+    val stateLabel = when {
+        isSelected -> null
+        isToday -> A11yLabels.TODAY
+        isOriginal -> A11yLabels.ORIGINAL_END_DATE
+        else -> null
+    }
     Box(
         modifier = Modifier
             .size(32.dp)
             .background(color = bgColor, shape = BookiiBookiiTheme.shape.round10)
-            .clickable(enabled = isSelectable) { onClick(cell.date) },
+            .selectable(
+                selected = isSelected,
+                enabled = isSelectable,
+                role = Role.RadioButton,
+            ) { onClick(cell.date) }
+            .clearAndSetSemantics {
+                contentDescription = A11yLabels.DATE_OF.format(cell.date.monthValue, cell.date.dayOfMonth)
+                if (stateLabel != null) stateDescription = stateLabel
+            },
         contentAlignment = Alignment.Center,
     ) {
         Text(

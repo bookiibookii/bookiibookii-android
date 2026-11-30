@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,6 +28,11 @@ import com.bookiibookii.bookiibookii.tracker.model.TrackerCardModel
 import com.bookiibookii.bookiibookii.tracker.model.ellipsizeTitle
 import com.bookiibookii.bookiibookii.tracker.model.TrackerProfileItem
 import com.bookiibookii.bookiibookii.tracker.ui.component.TrackerBookCover
+import com.bookiibookii.bookiibookii.tracker.ui.component.dDayA11y
+import com.bookiibookii.bookiibookii.tracker.ui.component.readingProgressA11y
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetBtnStyle
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetTwoBtnShort
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
@@ -45,7 +52,8 @@ internal fun TrackerMainCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(BookiiBookiiTheme.shape.round20)
-            .clickable(onClick = onCardClick)
+            .clickable(role = Role.Button, onClick = onCardClick)
+            .a11yLabel(A11yLabels.TRACKER_DETAIL_OF.format(card.groupName))
             .background(BookiiBookiiTheme.colors.white)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -106,7 +114,8 @@ private fun TrackerCardHeader(card: TrackerCardModel) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(bottom = 8.dp)
+                .semantics(mergeDescendants = true) { },
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
@@ -129,6 +138,7 @@ private fun TrackerCardHeader(card: TrackerCardModel) {
                         text = "·",
                         style = BookiiBookiiTheme.typography.regular14,
                         color = BookiiBookiiTheme.colors.grey500,
+                        modifier = Modifier.a11yHidden(),
                     )
                     Text(
                         text = card.progressLabel,
@@ -158,6 +168,7 @@ private fun DDayChip(text: String) {
             text = text,
             style = BookiiBookiiTheme.typography.medium11,
             color = BookiiBookiiTheme.colors.grey700,
+            modifier = Modifier.dDayA11y(text),
         )
     }
 }
@@ -168,7 +179,7 @@ private fun TrackerProfileColumn(
     showProgress: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
+    Box(modifier = modifier.readingProgressA11y(profile, showProgress)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

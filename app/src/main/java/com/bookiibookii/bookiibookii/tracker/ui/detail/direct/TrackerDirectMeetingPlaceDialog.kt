@@ -19,11 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -89,13 +95,19 @@ private fun TrackerDirectMeetingPlaceDialogContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            val title = "어디서 만날까요?"
             Row(
+                // 단계 칩 "2/3" 과 제목을 한 제목으로 읽는다
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = A11yLabels.STEP_POSITION_OF.format(2, 3, title)
+                    heading()
+                },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 StepChip(text = "2/3")
                 Text(
-                    text = "어디서 만날까요?",
+                    text = title,
                     style = BookiiBookiiTheme.typography.bold24,
                     color = BookiiBookiiTheme.colors.grey900,
                 )
@@ -189,7 +201,8 @@ private fun SearchInput(placeholder: String, onClick: () -> Unit) {
                 color = BookiiBookiiTheme.colors.grey200,
                 shape = BookiiBookiiTheme.shape.round20,
             )
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .a11yLabel(A11yLabels.SEARCH_PLACE)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -274,7 +287,9 @@ private fun DetailAddressField(
             ),
             cursorBrush = SolidColor(BookiiBookiiTheme.colors.uiMain),
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .a11yLabel(A11yLabels.ADDRESS_DETAIL_INPUT),
         )
     }
 }
@@ -294,7 +309,7 @@ private fun LoadMyPlacesButton(text: String, onClick: () -> Unit) {
                 color = BookiiBookiiTheme.colors.uiMain150,
                 shape = BookiiBookiiTheme.shape.round16,
             )
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {

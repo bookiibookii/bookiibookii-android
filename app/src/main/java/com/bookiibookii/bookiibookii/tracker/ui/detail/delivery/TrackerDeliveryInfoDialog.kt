@@ -2,7 +2,6 @@ package com.bookiibookii.bookiibookii.tracker.ui.detail.delivery
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,10 +23,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -105,11 +109,13 @@ private fun TrackerDeliveryInfoDialogContent(
                 text = "배송 정보 확인",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             CloseButton(onClick = onDismiss)
         }
 
         Row(
+            modifier = Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             TabItem(
@@ -138,6 +144,7 @@ private fun TrackerDeliveryInfoDialogContent(
                 style = if (editEnabled) CardButtonStyle.White else CardButtonStyle.Grey,
                 onClick = { if (editEnabled) onEditClick() },
                 modifier = Modifier.weight(1f),
+                enabled = editEnabled,
             )
             CardButton(
                 text = "확인",
@@ -158,7 +165,7 @@ private fun TabItem(
     Column(
         modifier = Modifier
             .width(IntrinsicSize.Max)
-            .clickable(onClick = onClick),
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
@@ -185,7 +192,9 @@ private fun TabItem(
 @Composable
 private fun InfoField(label: String, value: String) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(

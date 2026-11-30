@@ -25,6 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -35,6 +41,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.tracker.vm.TrackerBookReviewViewModel
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookCover
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.FooterButton
@@ -59,6 +69,10 @@ private fun starStateFor(score: Int, index: Int): StarState {
 // Empty   -> SubPale (앞 별 자동 Sub 채움)
 // SubPale -> Sub
 // Sub     -> SubPale (뒤 별 비워짐)
+// 0~10 점수 → 읽을 별점 문자열("3", "3.5")
+private fun ratingText(score: Int): String =
+    if (score % 2 == 0) "${score / 2}" else "${score / 2}.5"
+
 private fun nextScoreAfterClick(score: Int, index: Int): Int {
     val halfPos = (index + 1) * 2 - 1
     val fullPos = (index + 1) * 2
@@ -183,7 +197,17 @@ private fun TrackerBookReviewCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(bottom = 8.dp)
+                // 별 5개를 0.5 단위 값 조절 요소 하나로 읽고 조절한다(별 하나하나는 트리에서 뺌)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = A11yLabels.RATING
+                    stateDescription = A11yLabels.RATING_OF.format(ratingText(rating))
+                    progressBarRangeInfo = ProgressBarRangeInfo(rating / 2f, 0f..5f, steps = 9)
+                    setProgress { value ->
+                        onRatingChange((value * 2).roundToInt().coerceIn(0, 10))
+                        true
+                    }
+                },
             horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -215,7 +239,9 @@ private fun TrackerBookReviewCard(
             BasicTextField(
                 value = comment,
                 onValueChange = onCommentChange,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .a11yLabel(A11yLabels.REVIEW_INPUT),
                 textStyle = BookiiBookiiTheme.typography.medium16.copy(
                     color = BookiiBookiiTheme.colors.grey900,
                 ),
@@ -233,6 +259,7 @@ private fun StarItem(
     Box(
         modifier = Modifier
             .size(40.dp)
+            .a11yHidden()
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -291,7 +318,9 @@ private fun TrackerBookReviewHeader(
                 text = "책 리뷰",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .a11yHeading(),
             )
         }
         Box(

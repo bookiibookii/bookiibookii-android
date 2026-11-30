@@ -27,6 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -44,6 +47,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.bookiibookii.bookiibookii.common.openExternalUrl
 import com.bookiibookii.bookiibookii.common.openReportChannel
+import com.bookiibookii.bookiibookii.tracker.ui.component.dDayA11y
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.location.PlaceSearchResult
 import com.bookiibookii.bookiibookii.data.model.tracker.MeetingPlace
@@ -138,7 +144,7 @@ private fun TrackerNotificationCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onItemClick(item.groupId) }
+                    .clickable(role = Role.Button) { onItemClick(item.groupId) }
                     .padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -146,6 +152,7 @@ private fun TrackerNotificationCard(
                     text = item.dDay,
                     style = BookiiBookiiTheme.typography.semibold18,
                     color = BookiiBookiiTheme.colors.uiMainSub,
+                    modifier = Modifier.dDayA11y(item.dDay),
                 )
                 Text(
                     text = rememberBannerBody(item),
@@ -257,7 +264,7 @@ private fun CarouselIndicator(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier.a11yLabel(A11yLabels.PAGE_POSITION_OF.format(current + 1, total)),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -350,7 +357,9 @@ private fun CountColumn(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.clearAndSetSemantics {
+            contentDescription = A11yLabels.COUNT_OF.format(label, count)
+        },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

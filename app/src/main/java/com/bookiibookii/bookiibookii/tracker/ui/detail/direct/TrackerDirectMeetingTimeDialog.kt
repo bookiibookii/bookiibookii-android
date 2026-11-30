@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,12 +30,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.DateUtils
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -109,13 +120,19 @@ private fun TrackerDirectMeetingTimeDialogContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            val title = "언제 만날까요?"
             Row(
+                // 단계 칩 "1/3" 과 제목을 한 제목으로 읽는다
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = A11yLabels.STEP_POSITION_OF.format(1, 3, title)
+                    heading()
+                },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 StepChip(text = "1/3")
                 Text(
-                    text = "언제 만날까요?",
+                    text = title,
                     style = BookiiBookiiTheme.typography.bold24,
                     color = BookiiBookiiTheme.colors.grey900,
                 )
@@ -135,12 +152,12 @@ private fun TrackerDirectMeetingTimeDialogContent(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
-                        .clickable { displayMonth = displayMonth.minusMonths(1) },
+                        .clickable(role = Role.Button) { displayMonth = displayMonth.minusMonths(1) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_chevron),
-                        contentDescription = "이전 달",
+                        contentDescription = A11yLabels.PREVIOUS_MONTH,
                         tint = BookiiBookiiTheme.colors.black,
                         modifier = Modifier.size(28.dp),
                     )
@@ -153,12 +170,12 @@ private fun TrackerDirectMeetingTimeDialogContent(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
-                        .clickable { displayMonth = displayMonth.plusMonths(1) },
+                        .clickable(role = Role.Button) { displayMonth = displayMonth.plusMonths(1) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_chevron),
-                        contentDescription = "다음 달",
+                        contentDescription = A11yLabels.NEXT_MONTH,
                         tint = BookiiBookiiTheme.colors.black,
                         modifier = Modifier
                             .size(28.dp)
@@ -238,6 +255,7 @@ private fun TrackerDirectMeetingTimeDialogContent(
                     {}
                 },
                 modifier = Modifier.weight(1f),
+                enabled = date != null,
             )
         }
     }
@@ -310,12 +328,16 @@ private fun TimePickerRow(
                 suffix = "시",
                 options = HOUR_OPTIONS,
                 onSelect = onHourChange,
+                selectLabel = A11yLabels.SELECT_HOUR,
+                valueLabelFormat = A11yLabels.HOUR_OF,
             )
             TimeBox(
                 value = minute,
                 suffix = "분",
                 options = MINUTE_OPTIONS,
                 onSelect = onMinuteChange,
+                selectLabel = A11yLabels.SELECT_MINUTE,
+                valueLabelFormat = A11yLabels.MINUTE_OF,
             )
         }
         HorizontalDivider(thickness = 1.dp, color = BookiiBookiiTheme.colors.uiBg)
@@ -333,7 +355,8 @@ private fun AmPmToggle(
                 color = BookiiBookiiTheme.colors.grey200,
                 shape = BookiiBookiiTheme.shape.round12,
             )
-            .padding(2.dp),
+            .padding(2.dp)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         AmPmChip(text = "오전", selected = isAm, onClick = { onChange(true) })
@@ -357,7 +380,7 @@ private fun AmPmChip(
                 },
                 shape = BookiiBookiiTheme.shape.round10,
             )
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -375,6 +398,8 @@ private fun TimeBox(
     suffix: String,
     options: List<Int>,
     onSelect: (Int) -> Unit,
+    selectLabel: String,
+    valueLabelFormat: String,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
@@ -390,7 +415,11 @@ private fun TimeBox(
                         color = BookiiBookiiTheme.colors.grey200,
                         shape = BookiiBookiiTheme.shape.round12,
                     )
-                    .clickable { expanded = true }
+                    .clickable(role = Role.Button) { expanded = true }
+                    .clearAndSetSemantics {
+                        contentDescription = selectLabel
+                        stateDescription = valueLabelFormat.format(value)
+                    }
                     .padding(4.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -413,6 +442,9 @@ private fun TimeBox(
                                 text = "%02d".format(option),
                                 style = BookiiBookiiTheme.typography.regular14,
                                 color = BookiiBookiiTheme.colors.grey900,
+                                modifier = Modifier.clearAndSetSemantics {
+                                    text = AnnotatedString(valueLabelFormat.format(option))
+                                },
                             )
                         },
                         onClick = {
@@ -427,6 +459,7 @@ private fun TimeBox(
             text = suffix,
             style = BookiiBookiiTheme.typography.regular14,
             color = BookiiBookiiTheme.colors.grey900,
+            modifier = Modifier.a11yHidden(),
         )
     }
 }
@@ -471,11 +504,21 @@ private fun DayCellView(
         Color.Transparent
     }
 
+    // 선택됨은 Role 로 시스템이 읽는다. 선택 안 된 오늘 칸만 상태를 덧붙인다
+    val stateLabel = if (isToday && !isSelected) A11yLabels.TODAY else null
     Box(
         modifier = Modifier
             .size(32.dp)
             .background(color = bgColor, shape = BookiiBookiiTheme.shape.round10)
-            .clickable(enabled = isSelectable) { onClick(cell.date) },
+            .selectable(
+                selected = isSelected,
+                enabled = isSelectable,
+                role = Role.RadioButton,
+            ) { onClick(cell.date) }
+            .clearAndSetSemantics {
+                contentDescription = A11yLabels.DATE_OF.format(cell.date.monthValue, cell.date.dayOfMonth)
+                if (stateLabel != null) stateDescription = stateLabel
+            },
         contentAlignment = Alignment.Center,
     ) {
         Text(

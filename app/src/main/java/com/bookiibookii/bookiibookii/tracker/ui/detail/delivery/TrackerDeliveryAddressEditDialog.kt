@@ -28,12 +28,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.AddressButton
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.CardButton
@@ -126,6 +133,7 @@ private fun TrackerDeliveryAddressEditDialogContent(
                 text = "배송 정보 수정",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             CloseButton(onClick = onDismiss)
         }
@@ -212,6 +220,7 @@ private fun TrackerDeliveryAddressEditDialogContent(
                     }
                 },
                 modifier = Modifier.weight(1f),
+                enabled = canConfirm,
             )
         }
     }
@@ -249,7 +258,11 @@ private fun AddressSearchBox(
                 color = BookiiBookiiTheme.colors.grey300,
                 shape = BookiiBookiiTheme.shape.round16,
             )
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = A11yLabels.SEARCH_ADDRESS
+                if (value.isNotEmpty()) stateDescription = value
+            }
             .padding(16.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -302,7 +315,9 @@ private fun AddressDetailInputBox(
             ),
             cursorBrush = SolidColor(BookiiBookiiTheme.colors.uiMain),
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .a11yLabel(A11yLabels.ADDRESS_DETAIL_INPUT),
         )
     }
 }
@@ -343,7 +358,9 @@ private fun AddressSearchDialog(
                     text = "주소 검색",
                     style = BookiiBookiiTheme.typography.semibold18,
                     color = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .a11yHeading(),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.size(40.dp))
