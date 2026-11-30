@@ -20,11 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -54,16 +57,16 @@ fun CommonDialog(
             ) {
                 Text(
                     text = title,
+                    modifier = Modifier.weight(1f).a11yHeading(),
                     style = BookiiBookiiTheme.typography.bold20,
                     color = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.weight(1f),
                 )
                 Image(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = null,
+                    contentDescription = A11yLabels.CLOSE,
                     modifier = Modifier
                         .size(24.dp)
-                        .clickable(onClick = onDismiss),
+                        .clickable(role = Role.Button, onClick = onDismiss),
                 )
             }
 
@@ -95,7 +98,7 @@ fun CommonDialog(
                         .weight(1f)
                         .height(48.dp)
                         .background(BookiiBookiiTheme.colors.grey200, RoundedCornerShape(16.dp))
-                        .clickable(onClick = onDismiss),
+                        .clickable(role = Role.Button, onClick = onDismiss),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -110,7 +113,7 @@ fun CommonDialog(
                         .weight(1f)
                         .height(48.dp)
                         .background(confirmBtnColor, RoundedCornerShape(16.dp))
-                        .clickable(onClick = { onDismiss(); onConfirmClick() }),
+                        .clickable(role = Role.Button, onClick = { onDismiss(); onConfirmClick() }),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

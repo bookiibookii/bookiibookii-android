@@ -3,7 +3,6 @@ package com.bookiibookii.bookiibookii.ui.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -49,18 +52,21 @@ fun BottomNavBar(
         BottomNavItem(
             iconRes = R.drawable.ic_group_32,
             label = "탐색",
+            a11yLabel = A11yLabels.TAB_EXPLORE,
             selected = groupSelected,
             onClick = onGroupClick,
         )
         BottomNavItem(
             iconRes = R.drawable.ic_tracker_32,
             label = "트래커",
+            a11yLabel = A11yLabels.TAB_TRACKER,
             selected = trackerSelected,
             onClick = onTrackerClick,
         )
         BottomNavItem(
             iconRes = R.drawable.ic_book_32,
             label = "서재",
+            a11yLabel = A11yLabels.TAB_LIBRARY,
             selected = librarySelected,
             onClick = onLibraryClick,
         )
@@ -71,6 +77,7 @@ fun BottomNavBar(
 private fun BottomNavItem(
     iconRes: Int,
     label: String,
+    a11yLabel: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -83,7 +90,9 @@ private fun BottomNavItem(
                 color = if (selected) BookiiBookiiTheme.colors.grey100 else BookiiBookiiTheme.colors.white,
                 shape = NavItemShape,
             )
-            .clickable(onClick = onClick),
+            // 선택된 탭은 글자를 그리지 않으므로 이름을 따로 준다
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .a11yLabel(a11yLabel),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
@@ -45,7 +46,7 @@ fun DeletePopover(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onDeleteClick)
+                .clickable(role = Role.Button, onClick = onDeleteClick)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -57,7 +58,7 @@ fun DeletePopover(
             )
             Icon(
                 painter = painterResource(R.drawable.ic_trash),
-                contentDescription = "삭제",
+                contentDescription = null,
                 tint = BookiiBookiiTheme.colors.grey700,
                 modifier = Modifier.size(24.dp),
             )

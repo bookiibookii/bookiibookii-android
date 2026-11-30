@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -28,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -90,7 +92,7 @@ fun BottomSheetTwoBtnShort(
                     Modifier
                 },
             )
-            .clickable(enabled = enabled, onClick = debouncedClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = debouncedClick)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -168,10 +170,10 @@ fun FooterButton(
                 if (!enabled && onDisabledClick != null) {
                     // 눌리는 효과 없이 탭만 받고, 접근성에는 비활성으로 알린다
                     Modifier
-                        .clickable(interactionSource = null, indication = null, onClick = onDisabledClick)
+                        .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onDisabledClick)
                         .semantics { disabled() }
                 } else {
-                    Modifier.clickable(enabled = enabled, onClick = debouncedClick)
+                    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = debouncedClick)
                 },
             )
             .padding(horizontal = 18.dp),
@@ -219,6 +221,8 @@ fun CardButton(
     shape: Shape = BookiiBookiiTheme.shape.round16,
     textStyle: TextStyle = BookiiBookiiTheme.typography.regular16,
     contentColorOverride: Color? = null,
+    // false 면 탭을 받지 않고 접근성에 비활성으로 알린다. 모양은 style 이 정한다
+    enabled: Boolean = true,
 ) {
     val containerColor: Color
     val contentColor: Color
@@ -258,7 +262,7 @@ fun CardButton(
                     Modifier
                 },
             )
-            .clickable(onClick = debouncedClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = debouncedClick)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -299,14 +303,14 @@ private fun CardButtonPreview() {
 fun CloseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentDescription: String = "닫기",
+    contentDescription: String = A11yLabels.CLOSE,
 ) {
     Box(
         modifier = modifier
             .size(32.dp)
             .clip(CircleShape)
             .background(BookiiBookiiTheme.colors.grey100)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
