@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import androidx.compose.ui.viewinterop.AndroidView
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 
 @Composable
@@ -77,7 +78,7 @@ private fun WebViewTopBar(title: String, onBackClick: () -> Unit) {
                 text = title,
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).a11yHeading(),
                 textAlign = TextAlign.Center,
             )
             Box(modifier = Modifier.size(40.dp))

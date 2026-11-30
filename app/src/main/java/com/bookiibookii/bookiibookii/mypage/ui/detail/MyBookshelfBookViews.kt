@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,9 +34,11 @@ import coil.compose.AsyncImage
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.GroupTagMapper
 import com.bookiibookii.bookiibookii.data.model.mypage.CompletedBook
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
+import kotlin.math.roundToInt
 
 @Composable
 internal fun BookGridView(
@@ -63,10 +68,10 @@ private fun BookGridItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
-    Column(modifier = modifier.clickable { onClick() }) {
+    Column(modifier = modifier.clickable(role = Role.Button) { onClick() }) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(119f / 170f)) {
             if (book.image != null) {
-                AsyncImage(model = book.image, contentDescription = book.title, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)))
+                AsyncImage(model = book.image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)))
             } else {
                 Box(modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)).background(BookiiBookiiTheme.colors.grey200))
             }
@@ -123,7 +128,7 @@ private fun BookListItem(
         shape = RoundedCornerShape(20.dp),
         color = BookiiBookiiTheme.colors.white,
         border = BorderStroke(1.dp, BookiiBookiiTheme.colors.grey100),
-        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onClick() },
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -159,11 +164,17 @@ private fun BookListItem(
 
 @Composable
 internal fun BookshelfStarRatingRow(rating: Double) {
-    Row {
+    Row(modifier = Modifier.semantics { contentDescription = A11yLabels.RATING_OF.format(ratingText(rating)) }) {
         for (i in 1..5) {
             BookshelfStarIcon(starValue = (rating - (i - 1)).coerceIn(0.0, 1.0))
         }
     }
+}
+
+/** 별점 읽기용 숫자. 4.0 → "4", 3.5 → "3.5" */
+internal fun ratingText(rating: Double): String {
+    val rounded = (rating * 10).roundToInt() / 10.0
+    return if (rounded % 1.0 == 0.0) rounded.toInt().toString() else rounded.toString()
 }
 
 @Composable

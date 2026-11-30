@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +41,7 @@ import com.bookiibookii.bookiibookii.data.model.mypage.OtherUserBookshelfResult
 import com.bookiibookii.bookiibookii.mypage.ui.detail.BookGridView
 import com.bookiibookii.bookiibookii.mypage.ui.main.BookSpineItem
 import com.bookiibookii.bookiibookii.mypage.vm.OtherUserBookshelfViewModel.BookshelfError
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -238,12 +240,12 @@ private fun OtherFavoriteBooksSection(nickname: String, favoriteBooks: List<Favo
             for (i in 0..2) {
                 val book = favoriteBooks.getOrNull(i)
                 if (book != null) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { }) {
                         Box(modifier = Modifier.fillMaxWidth().aspectRatio(119f / 170f)) {
                             if (book.image != null) {
                                 AsyncImage(
                                     model = book.image,
-                                    contentDescription = book.title,
+                                    contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)),
                                 )
@@ -315,6 +317,7 @@ private fun OtherBookshelfTopBar(nickname: String, onBack: () -> Unit) {
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.a11yHeading(),
             )
             Spacer(modifier = Modifier.width(88.dp))
         }

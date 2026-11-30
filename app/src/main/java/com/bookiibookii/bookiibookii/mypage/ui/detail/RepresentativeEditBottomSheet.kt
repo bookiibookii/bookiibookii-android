@@ -43,12 +43,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.data.model.mypage.RepresentativeBook
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,7 +121,7 @@ private fun RepresentativeEditContent(
             text = "순서 변경",
             style = BookiiBookiiTheme.typography.semibold20,
             color = BookiiBookiiTheme.colors.grey900,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 8.dp).a11yHeading(),
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
@@ -149,6 +155,19 @@ private fun RepresentativeEditContent(
                             clip = false
                         },
                     onRemoveClick = { onRemove(book) },
+                    // 드래그와 같은 결과: 한 칸 옮긴 뒤 바뀐 자리(1부터)를 서버에 알린다
+                    onMoveUp = if (index > 0) {
+                        {
+                            onMove(index, index - 1)
+                            onReorder(book.userBookId, index)
+                        }
+                    } else null,
+                    onMoveDown = if (index < bookList.lastIndex) {
+                        {
+                            onMove(index, index + 1)
+                            onReorder(book.userBookId, index + 2)
+                        }
+                    } else null,
                     onDragStart = {
                         dragStartIndex = index
                         draggedIndex = index
@@ -197,6 +216,8 @@ private fun RepresentativeEditListItem(
     book: RepresentativeBook,
     modifier: Modifier = Modifier,
     onRemoveClick: () -> Unit,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?,
     onDragStart: () -> Unit,
     onDragEnd: () -> Unit,
     onDrag: (Float) -> Unit,
@@ -210,12 +231,19 @@ private fun RepresentativeEditListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics(mergeDescendants = true) { }
+                .a11yActions(
+                    *listOfNotNull(
+                        onMoveUp?.let { A11yLabels.MOVE_UP to it },
+                        onMoveDown?.let { A11yLabels.MOVE_DOWN to it },
+                    ).toTypedArray(),
+                )
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_hamburger),
-                contentDescription = "순서 변경",
+                contentDescription = A11yLabels.REORDER,
                 tint = BookiiBookiiTheme.colors.grey700,
                 modifier = Modifier
                     .size(20.dp)
@@ -268,12 +296,12 @@ private fun RepresentativeEditListItem(
                     .size(28.dp)
                     .background(BookiiBookiiTheme.colors.grey100, CircleShape)
                     .clip(CircleShape)
-                    .clickable { onRemoveClick() },
+                    .clickable(role = Role.Button) { onRemoveClick() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = "목록에서 제거",
+                    contentDescription = A11yLabels.REMOVE_FROM_LIST_OF.format(book.title.stripBookSubtitle()),
                     tint = BookiiBookiiTheme.colors.black,
                     modifier = Modifier.size(16.dp),
                 )
@@ -284,7 +312,10 @@ private fun RepresentativeEditListItem(
 
 @Composable
 private fun RepresentativeStarRatingRow(rating: Double) {
-    Row(horizontalArrangement = Arrangement.spacedBy((-2).dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy((-2).dp),
+        modifier = Modifier.semantics { contentDescription = A11yLabels.RATING_OF.format(ratingText(rating)) },
+    ) {
         for (i in 1..5) {
             RepresentativeStarIcon(starValue = (rating - (i - 1)).coerceIn(0.0, 1.0))
         }

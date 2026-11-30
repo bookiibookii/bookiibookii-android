@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -51,6 +53,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -65,6 +69,11 @@ import com.bookiibookii.bookiibookii.data.model.location.DeliveryAddressRequest
 import com.bookiibookii.bookiibookii.data.model.location.ExchangeAddress
 import com.bookiibookii.bookiibookii.data.model.location.ExchangeAddressRequest
 import com.bookiibookii.bookiibookii.placesearch.ui.PlaceSearchScreen
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 
@@ -143,7 +152,7 @@ fun AddressManagementScreen(
                         text = "주소지 관리",
                         style = BookiiBookiiTheme.typography.medium20,
                         color = BookiiBookiiTheme.colors.grey900,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).a11yHeading(),
                         textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.size(40.dp))
@@ -158,7 +167,7 @@ fun AddressManagementScreen(
                     .padding(16.dp),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     listOf("배송지", "희망 교환 장소").forEachIndexed { index, label ->
@@ -173,7 +182,7 @@ fun AddressManagementScreen(
                                     if (!isSelected) Modifier.border(1.dp, BookiiBookiiTheme.colors.grey200, RoundedCornerShape(20.dp))
                                     else Modifier
                                 )
-                                .clickable { selectedTabIndex = index },
+                                .selectable(selected = isSelected, role = Role.Tab) { selectedTabIndex = index },
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -326,6 +335,7 @@ private fun DeliveryAddressCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { }
             .clip(RoundedCornerShape(20.dp))
             .background(BookiiBookiiTheme.colors.white)
             .padding(16.dp),
@@ -355,9 +365,9 @@ private fun DeliveryAddressCard(
             Box {
                 Icon(
                     painter = painterResource(R.drawable.ic_meetball),
-                    contentDescription = "더보기",
+                    contentDescription = A11yLabels.MORE_MENU_OF.format(address.placeName),
                     tint = BookiiBookiiTheme.colors.grey400,
-                    modifier = Modifier.size(24.dp).clickable { onMenuClick() },
+                    modifier = Modifier.size(24.dp).clickable(role = Role.Button) { onMenuClick() },
                 )
                 DropdownMenu(
                     expanded = isMenuExpanded,
@@ -370,7 +380,7 @@ private fun DeliveryAddressCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp)
-                            .clickable { onEditClick() }
+                            .clickable(role = Role.Button) { onEditClick() }
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -382,7 +392,7 @@ private fun DeliveryAddressCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp)
-                            .clickable { onDeleteClick() }
+                            .clickable(role = Role.Button) { onDeleteClick() }
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -421,6 +431,7 @@ private fun ExchangePlaceCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { }
             .clip(RoundedCornerShape(20.dp))
             .background(BookiiBookiiTheme.colors.white)
             .padding(16.dp),
@@ -450,9 +461,9 @@ private fun ExchangePlaceCard(
             Box {
                 Icon(
                     painter = painterResource(R.drawable.ic_meetball),
-                    contentDescription = "더보기",
+                    contentDescription = A11yLabels.MORE_MENU_OF.format(place.placeName),
                     tint = BookiiBookiiTheme.colors.grey400,
-                    modifier = Modifier.size(24.dp).clickable { onMenuClick() },
+                    modifier = Modifier.size(24.dp).clickable(role = Role.Button) { onMenuClick() },
                 )
                 DropdownMenu(
                     expanded = isMenuExpanded,
@@ -465,7 +476,7 @@ private fun ExchangePlaceCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp)
-                            .clickable { onEditClick() }
+                            .clickable(role = Role.Button) { onEditClick() }
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -477,7 +488,7 @@ private fun ExchangePlaceCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp)
-                            .clickable { onDeleteClick() }
+                            .clickable(role = Role.Button) { onDeleteClick() }
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -542,24 +553,26 @@ private fun DeliveryBottomSheet(
                 text = if (editTarget == null) "배송지 추가" else "배송지 수정",
                 style = BookiiBookiiTheme.typography.semibold20,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             Spacer(modifier = Modifier.height(20.dp))
 
-            AddressFormField(label = "별명", isRequired = false, value = nickname, placeholder = "별명을 입력하세요", onValueChange = { nickname = it })
+            AddressFormField(label = "별명", accessibilityLabel = A11yLabels.PLACE_NAME_INPUT, isRequired = false, value = nickname, placeholder = "별명을 입력하세요", onValueChange = { nickname = it })
             Spacer(modifier = Modifier.height(16.dp))
             AddressSearchField(
                 label = "주소",
+                accessibilityLabel = A11yLabels.SEARCH_ADDRESS,
                 isRequired = true,
                 value = address,
                 placeholder = "주소 검색",
                 onClick = { showAddressSearch = true },
             )
             Spacer(modifier = Modifier.height(16.dp))
-            AddressFormField(label = "상세 주소", isRequired = false, value = detail, placeholder = "상세 주소를 입력하세요", onValueChange = { detail = it })
+            AddressFormField(label = "상세 주소", accessibilityLabel = A11yLabels.ADDRESS_DETAIL_INPUT, isRequired = false, value = detail, placeholder = "상세 주소를 입력하세요", onValueChange = { detail = it })
             Spacer(modifier = Modifier.height(16.dp))
-            AddressFormField(label = "수령인", isRequired = true, value = recipientName, placeholder = "수령인 이름", onValueChange = { recipientName = it })
+            AddressFormField(label = "수령인", accessibilityLabel = A11yLabels.RECEIVER_NAME_INPUT, isRequired = true, value = recipientName, placeholder = "수령인 이름", onValueChange = { recipientName = it })
             Spacer(modifier = Modifier.height(16.dp))
-            AddressFormField(label = "전화번호", isRequired = true, value = phone, placeholder = "010-0000-0000", onValueChange = { raw ->
+            AddressFormField(label = "전화번호", accessibilityLabel = A11yLabels.PHONE_NUMBER_INPUT, isRequired = true, value = phone, placeholder = "010-0000-0000", onValueChange = { raw ->
                 val digits = raw.filter { it.isDigit() }.take(11)
                 phone = if (digits.length == 11) {
                     "${digits.substring(0, 3)}-${digits.substring(3, 7)}-${digits.substring(7)}"
@@ -574,10 +587,12 @@ private fun DeliveryBottomSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = "대표 배송지로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
+                // 스위치가 같은 이름을 읽으므로 글자는 트리에서 뺀다
+                Text(text = "대표 배송지로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHidden())
                 Switch(
                     checked = isPrimary,
                     onCheckedChange = { isPrimary = it },
+                    modifier = Modifier.a11yLabel(A11yLabels.SET_DEFAULT_ADDRESS),
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = BookiiBookiiTheme.colors.white,
                         checkedTrackColor = BookiiBookiiTheme.colors.uiMain,
@@ -682,20 +697,22 @@ private fun ExchangePlaceBottomSheet(
                 text = if (editTarget == null) "희망 교환 장소 추가" else "희망 교환 장소 수정",
                 style = BookiiBookiiTheme.typography.semibold20,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             Spacer(modifier = Modifier.height(20.dp))
 
-            AddressFormField(label = "별명", isRequired = false, value = nickname, placeholder = "별명을 입력하세요", onValueChange = { nickname = it })
+            AddressFormField(label = "별명", accessibilityLabel = A11yLabels.PLACE_NAME_INPUT, isRequired = false, value = nickname, placeholder = "별명을 입력하세요", onValueChange = { nickname = it })
             Spacer(modifier = Modifier.height(16.dp))
             AddressSearchField(
                 label = "장소",
+                accessibilityLabel = A11yLabels.SEARCH_PLACE,
                 isRequired = true,
                 value = placeAddress,
                 placeholder = "장소 검색",
                 onClick = { showAddressSearch = true },
             )
             Spacer(modifier = Modifier.height(16.dp))
-            AddressFormField(label = "상세 안내", isRequired = false, value = detail, placeholder = "상세 안내를 입력하세요", onValueChange = { detail = it })
+            AddressFormField(label = "상세 안내", accessibilityLabel = A11yLabels.PLACE_DETAIL_INPUT, isRequired = false, value = detail, placeholder = "상세 안내를 입력하세요", onValueChange = { detail = it })
             Spacer(modifier = Modifier.height(20.dp))
 
             Row(
@@ -703,10 +720,12 @@ private fun ExchangePlaceBottomSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(text = "대표 장소로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
+                // 스위치가 같은 이름을 읽으므로 글자는 트리에서 뺀다
+                Text(text = "대표 장소로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHidden())
                 Switch(
                     checked = isPrimary,
                     onCheckedChange = { isPrimary = it },
+                    modifier = Modifier.a11yLabel(A11yLabels.SET_DEFAULT_EXCHANGE_PLACE),
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = BookiiBookiiTheme.colors.white,
                         checkedTrackColor = BookiiBookiiTheme.colors.uiMain,
@@ -811,7 +830,7 @@ private fun AddressSearchDialog(
                     text = "주소 검색",
                     style = BookiiBookiiTheme.typography.semibold18,
                     color = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).a11yHeading(),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.size(40.dp))
@@ -829,6 +848,7 @@ private fun AddressSearchDialog(
 @Composable
 private fun AddressFormField(
     label: String,
+    accessibilityLabel: String,
     isRequired: Boolean,
     value: String,
     placeholder: String,
@@ -838,7 +858,7 @@ private fun AddressFormField(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = label, style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
             if (isRequired) {
-                Text(text = " *", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.uiMain)
+                Text(text = " *", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.uiMain, modifier = Modifier.a11yHidden())
             } else {
                 Text(text = " (선택)", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey400)
             }
@@ -857,7 +877,10 @@ private fun AddressFormField(
                 onValueChange = onValueChange,
                 textStyle = BookiiBookiiTheme.typography.regular15.copy(color = BookiiBookiiTheme.colors.grey900),
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .a11yLabel(accessibilityLabel)
+                    .a11yState(if (isRequired) A11yLabels.REQUIRED else null),
                 decorationBox = { innerTextField ->
                     if (value.isEmpty()) {
                         Text(text = placeholder, style = BookiiBookiiTheme.typography.regular15, color = BookiiBookiiTheme.colors.grey400)
@@ -872,6 +895,7 @@ private fun AddressFormField(
 @Composable
 private fun AddressSearchField(
     label: String,
+    accessibilityLabel: String,
     isRequired: Boolean,
     value: String,
     placeholder: String,
@@ -881,7 +905,7 @@ private fun AddressSearchField(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(text = label, style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
             if (isRequired) {
-                Text(text = " *", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.uiMain)
+                Text(text = " *", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.uiMain, modifier = Modifier.a11yHidden())
             } else {
                 Text(text = " (선택)", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey400)
             }
@@ -892,7 +916,9 @@ private fun AddressSearchField(
                 .clip(RoundedCornerShape(16.dp))
                 .background(BookiiBookiiTheme.colors.white)
                 .border(1.dp, BookiiBookiiTheme.colors.grey300, RoundedCornerShape(16.dp))
-                .clickable { onClick() }
+                .clickable(role = Role.Button) { onClick() }
+                .a11yLabel(accessibilityLabel)
+                .a11yState(value.ifEmpty { null })
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

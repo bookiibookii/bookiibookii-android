@@ -6,7 +6,6 @@ import com.bookiibookii.bookiibookii.ui.component.FooterButton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -40,11 +40,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 
 @Composable
@@ -223,7 +227,7 @@ private fun WithdrawTopBar(onBackClick: () -> Unit) {
                 text = "회원 탈퇴",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).a11yHeading(),
                 textAlign = TextAlign.Center,
             )
             Box(modifier = Modifier.size(40.dp))
@@ -248,7 +252,7 @@ private fun WithdrawOptionRow(
             .clip(RoundedCornerShape(16.dp))
             .background(bgColor)
             .border(1.dp, borderColor, RoundedCornerShape(16.dp))
-            .clickable { onClick() }
+            .selectable(selected = isSelected, role = Role.RadioButton) { onClick() }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start,
@@ -287,6 +291,7 @@ private fun WithdrawCustomInput(value: String, onValueChange: (String) -> Unit) 
         textStyle = BookiiBookiiTheme.typography.medium16.copy(color = BookiiBookiiTheme.colors.grey900),
         modifier = Modifier
             .fillMaxWidth()
+            .a11yLabel(A11yLabels.WITHDRAW_REASON_INPUT)
             .clip(RoundedCornerShape(20.dp))
             .background(BookiiBookiiTheme.colors.white)
             .border(1.dp, BookiiBookiiTheme.colors.grey300, RoundedCornerShape(20.dp)),

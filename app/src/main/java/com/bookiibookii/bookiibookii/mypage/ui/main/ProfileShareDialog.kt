@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -49,6 +50,10 @@ import coil.compose.AsyncImage
 import coil.imageLoader
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.data.model.mypage.UserBookDto
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 
@@ -75,6 +80,7 @@ fun ProfileShareDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0x73000000))
+                .a11yHidden()
                 .clickable { onDismiss() },
         )
 
@@ -122,6 +128,7 @@ fun ProfileShareDialog(
                                     text = "프로필 공유",
                                     style = BookiiBookiiTheme.typography.semibold20,
                                     color = if (isDark) BookiiBookiiTheme.colors.white else BookiiBookiiTheme.colors.grey900,
+                                    modifier = Modifier.a11yHeading(),
                                 )
                                 DayNightToggle(isDark = isDark, onToggle = { isDark = it })
                             }
@@ -130,12 +137,12 @@ fun ProfileShareDialog(
                                     .size(32.dp)
                                     .clip(CircleShape)
                                     .background(BookiiBookiiTheme.colors.grey100)
-                                    .clickable { onDismiss() },
+                                    .clickable(role = Role.Button) { onDismiss() },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_x),
-                                    contentDescription = "닫기",
+                                    contentDescription = A11yLabels.CLOSE,
                                     tint = BookiiBookiiTheme.colors.grey900,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -162,6 +169,7 @@ fun ProfileShareDialog(
                         ShareActionItem(
                             iconRes = R.drawable.ic_insta,
                             label = "인스타그램",
+                            accessibilityLabel = A11yLabels.SHARE_INSTAGRAM,
                             iconTint = Color.Unspecified,
                             iconSize = 56.dp,
                             labelColor = shareLabelColor,
@@ -170,6 +178,7 @@ fun ProfileShareDialog(
                         ShareActionItem(
                             iconRes = R.drawable.img_share_x,
                             label = "X",
+                            accessibilityLabel = A11yLabels.SHARE_X,
                             iconTint = Color.Unspecified,
                             iconSize = 56.dp,
                             labelColor = shareLabelColor,
@@ -178,6 +187,7 @@ fun ProfileShareDialog(
                         ShareActionItem(
                             iconRes = R.drawable.ic_download,
                             label = "다운로드",
+                            accessibilityLabel = A11yLabels.SAVE_IMAGE,
                             bgColor = BookiiBookiiTheme.colors.grey100,
                             iconTint = BookiiBookiiTheme.colors.grey900,
                             labelColor = shareLabelColor,
@@ -376,7 +386,8 @@ private fun DayNightToggle(
             .height(32.dp)
             .clip(RoundedCornerShape(300.dp))
             .background(if (isDark) BookiiBookiiTheme.colors.grey800 else BookiiBookiiTheme.colors.grey300)
-            .clickable { onToggle(!isDark) }
+            .clickable(role = Role.Button) { onToggle(!isDark) }
+            .a11yLabel(if (isDark) A11yLabels.SWITCH_TO_LIGHT_MODE else A11yLabels.SWITCH_TO_DARK_MODE)
             .padding(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -416,6 +427,8 @@ private fun DayNightToggle(
 private fun ShareActionItem(
     iconRes: Int,
     label: String,
+    // 보이는 글자와 다르게 읽을 이름. null 이면 글자 그대로 읽는다
+    accessibilityLabel: String? = null,
     bgColor: Color = Color.Unspecified,
     iconTint: Color = Color.Unspecified,
     iconSize: Dp = 24.dp,
@@ -425,7 +438,9 @@ private fun ShareActionItem(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.clickable { onClick() },
+        modifier = Modifier
+            .clickable(role = Role.Button) { onClick() }
+            .then(if (accessibilityLabel != null) Modifier.a11yLabel(accessibilityLabel) else Modifier),
     ) {
         Box(
             modifier = Modifier
@@ -438,7 +453,7 @@ private fun ShareActionItem(
         ) {
             Icon(
                 painter = painterResource(iconRes),
-                contentDescription = label,
+                contentDescription = null,
                 tint = iconTint,
                 modifier = Modifier.size(iconSize),
             )

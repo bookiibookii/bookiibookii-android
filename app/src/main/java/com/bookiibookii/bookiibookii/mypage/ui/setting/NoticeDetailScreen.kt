@@ -29,6 +29,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bookiibookii.bookiibookii.common.DateUtils
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
@@ -101,7 +103,7 @@ fun NoticeDetailScreen(
                     text = title,
                     style = BookiiBookiiTheme.typography.medium20,
                     color = colors.grey900,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).a11yHeading(),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.size(40.dp))
@@ -141,6 +143,7 @@ fun NoticeDetailScreen(
                         text = "·",
                         style = BookiiBookiiTheme.typography.regular14,
                         color = colors.grey500,
+                        modifier = Modifier.a11yHidden(),
                     )
                     Spacer(modifier = Modifier.size(4.dp))
                     Text(

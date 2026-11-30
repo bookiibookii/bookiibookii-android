@@ -1,6 +1,10 @@
 package com.bookiibookii.bookiibookii.mypage.ui.detail
 
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 import androidx.compose.foundation.background
@@ -22,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -48,6 +54,7 @@ fun BookshelfBookBottomSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0x73000000))
+                .a11yHidden()
                 .clickable { onDismiss() },
         )
 
@@ -73,14 +80,19 @@ fun BookshelfBookBottomSheet(
                 }
 
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    // 닫기 버튼이 없는 시트라, 포커스가 먼저 닿는 제목 묶음에 닫기 동작을 단다
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics(mergeDescendants = true) { }
+                            .a11yActions(A11yLabels.CLOSE to onDismiss),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
                             text = title.stripBookSubtitle(),
                             style = BookiiBookiiTheme.typography.semibold20,
                             color = BookiiBookiiTheme.colors.grey900,
+                            modifier = Modifier.a11yHeading(),
                         )
                         Text(
                             text = "$author ($genre)",
@@ -140,7 +152,7 @@ private fun BottomSheetMenuItem(
         color = color,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() },
+            .clickable(role = Role.Button) { onClick() },
     )
 }
 

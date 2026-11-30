@@ -33,6 +33,8 @@ import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 
 @Composable
 fun BookiiDialog(
@@ -65,7 +67,7 @@ fun BookiiDialog(
                         text = title,
                         style = BookiiBookiiTheme.typography.semibold20,
                         color = BookiiBookiiTheme.colors.grey900,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).a11yHeading(),
                     )
                     IconButton(
                         onClick = onDismiss,
@@ -76,7 +78,7 @@ fun BookiiDialog(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_x),
-                            contentDescription = "닫기",
+                            contentDescription = A11yLabels.CLOSE,
                             tint = BookiiBookiiTheme.colors.grey900,
                             modifier = Modifier.size(24.dp),
                         )

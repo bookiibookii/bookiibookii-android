@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.DaumAddressWebView
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -46,7 +47,7 @@ fun AddressSearchScreen(onBackClick: () -> Unit) {
                     text = "주소 검색",
                     style = BookiiBookiiTheme.typography.semibold18,
                     color = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).a11yHeading(),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.size(40.dp))

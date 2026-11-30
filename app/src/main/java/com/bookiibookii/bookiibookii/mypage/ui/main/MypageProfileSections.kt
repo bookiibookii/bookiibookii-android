@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,6 +40,8 @@ import androidx.compose.foundation.layout.width
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.data.model.mypage.UserBookDto
 import com.bookiibookii.bookiibookii.mypage.ui.detail.verticalRotation
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
@@ -82,7 +85,7 @@ internal fun ProfileSection(
                         .clip(btnShape)
                         .background(BookiiBookiiTheme.colors.white)
                         .border(1.dp, BookiiBookiiTheme.colors.grey200, btnShape)
-                        .clickable(onClick = onProfileSettingClick),
+                        .clickable(role = Role.Button, onClick = onProfileSettingClick),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text = "프로필 수정", style = BookiiBookiiTheme.typography.semibold15, color = BookiiBookiiTheme.colors.grey900, maxLines = 1)
@@ -94,7 +97,7 @@ internal fun ProfileSection(
                         .clip(btnShape)
                         .background(BookiiBookiiTheme.colors.white)
                         .border(1.dp, BookiiBookiiTheme.colors.grey200, btnShape)
-                        .clickable(onClick = onAddressManagementClick),
+                        .clickable(role = Role.Button, onClick = onAddressManagementClick),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text = "주소지 관리", style = BookiiBookiiTheme.typography.semibold15, color = BookiiBookiiTheme.colors.grey900, maxLines = 1)
@@ -105,13 +108,13 @@ internal fun ProfileSection(
                         .clip(btnShape)
                         .background(BookiiBookiiTheme.colors.white)
                         .border(1.dp, BookiiBookiiTheme.colors.grey200, btnShape)
-                        .clickable(onClick = onProfileShareClick)
+                        .clickable(role = Role.Button, onClick = onProfileShareClick)
                         .padding(12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_share),
-                        contentDescription = "공유",
+                        contentDescription = A11yLabels.SHARE_PROFILE,
                         tint = BookiiBookiiTheme.colors.grey900,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -154,7 +157,8 @@ internal fun MottoSection(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .background(BookiiBookiiTheme.colors.grey200)
-                        .clickable(onClick = onEditClick)
+                        .clickable(role = Role.Button, onClick = onEditClick)
+                        .a11yLabel(A11yLabels.EDIT_OF.format("한 줄 소개"))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(text = "수정", style = BookiiBookiiTheme.typography.medium11, color = BookiiBookiiTheme.colors.grey700)
@@ -187,7 +191,7 @@ internal fun MottoSection(
                         onValueChange = { if (it.length <= 100) onEditTextChange(it) },
                         textStyle = BookiiBookiiTheme.typography.regular15.copy(color = BookiiBookiiTheme.colors.grey900),
                         maxLines = 4,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().a11yLabel(A11yLabels.INTRODUCTION_INPUT),
                     )
                 }
                 Row(
@@ -269,9 +273,9 @@ internal fun RepresentativeBooksSection(books: List<UserBookDto>, sectionTitle: 
             if (onArrowClick != null) {
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron),
-                    contentDescription = null,
+                    contentDescription = A11yLabels.VIEW_BOOKSHELF,
                     tint = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = -1f }.clickable { onArrowClick() },
+                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = -1f }.clickable(role = Role.Button) { onArrowClick() },
                 )
             }
         }
