@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +45,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -82,6 +89,7 @@ internal fun ReadingCardShareBottomSheet(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = scrimAlpha))
+                    .a11yHidden()
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { hide() },
             )
             AnimatedVisibility(
@@ -104,6 +112,7 @@ internal fun ReadingCardShareBottomSheet(
                     }
                     ShareSheetContent(
                         bottomPadding = navigationBarBottomPadding,
+                        onClose = hide,
                         onKakaoClick = { hide(); onKakaoClick() },
                         onInstaClick = { hide(); onInstaClick() },
                         onXClick = { hide(); onXClick() },
@@ -124,13 +133,18 @@ private fun ShareSheetContent(
     onDownloadClick: () -> Unit,
     onCopyLinkClick: () -> Unit,
     bottomPadding: Dp = 0.dp,
+    onClose: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = bottomPadding)) {
+        // 닫기 버튼이 없는 시트라 제목에 닫기 동작을 단다
         Text(
             text = "공유하기",
             style = BookiiBookiiTheme.typography.semibold20,
             color = BookiiBookiiTheme.colors.grey900,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+            modifier = Modifier
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .a11yHeading()
+                .a11yActions(A11yLabels.CLOSE to onClose),
         )
         HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 0.5.dp)
         Row(
@@ -156,7 +170,7 @@ private fun ShareSheetContent(
             ShareOption(label = "인스타그램", onClick = onInstaClick, modifier = Modifier.weight(1f)) {
                 Icon(painter = painterResource(R.drawable.ic_insta), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(56.dp))
             }
-            ShareOption(label = "X", onClick = onXClick, modifier = Modifier.weight(1f)) {
+            ShareOption(label = "X", onClick = onXClick, modifier = Modifier.weight(1f), spokenLabel = A11yLabels.SHARE_X) {
                 Icon(painter = painterResource(R.drawable.img_share_x), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(56.dp))
             }
             ShareOption(label = "다운로드", onClick = onDownloadClick, modifier = Modifier.weight(1f)) {
@@ -178,12 +192,15 @@ private fun ShareOption(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    spokenLabel: String? = null,
     icon: @Composable () -> Unit,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.clickable { onClick() },
+        modifier = modifier
+            .clickable(role = Role.Button) { onClick() }
+            .then(if (spokenLabel != null) Modifier.a11yLabel(spokenLabel) else Modifier),
     ) {
         Box(modifier = Modifier.size(56.dp), contentAlignment = Alignment.Center) { icon() }
         Text(
@@ -194,6 +211,8 @@ private fun ShareOption(
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Visible,
+            // 따로 준 읽기 이름이 있으면 보이는 글자는 두 번 읽지 않게 숨긴다
+            modifier = Modifier.a11yHiddenIf(spokenLabel != null),
         )
     }
 }

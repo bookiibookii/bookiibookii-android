@@ -29,11 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
@@ -143,11 +147,11 @@ fun GroupReviewScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             BookiiBackButton(onClick = onBackClick)
-            Text(text = "후기", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900)
+            Text(text = "후기", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHeading())
             IconButton(onClick = onEditClick, modifier = Modifier.size(40.dp)) {
                 Icon(
                     painter = painterResource(R.drawable.ic_edit),
-                    contentDescription = "수정",
+                    contentDescription = A11yLabels.EDIT,
                     tint = BookiiBookiiTheme.colors.grey900,
                     modifier = Modifier.size(32.dp),
                 )
@@ -225,7 +229,7 @@ private fun MemberMessageRow(msg: ExchangeMessage) {
     val hasReaction = msg.reaction == "BOOM_UP" || msg.reaction == "BOOM_DOWN"
     val isGood = msg.reaction == "BOOM_UP"
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
         horizontalAlignment = if (msg.isMine) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -279,7 +283,7 @@ private fun ReactionBadge(isGood: Boolean) {
     ) {
         Icon(
             painter = painterResource(if (isGood) R.drawable.ic_hand_thumbs_up else R.drawable.ic_hand_thumbs_down),
-            contentDescription = null,
+            contentDescription = if (isGood) A11yLabels.PARTNER_GOOD else A11yLabels.PARTNER_BAD,
             tint = if (isGood) BookiiBookiiTheme.colors.uiMain else BookiiBookiiTheme.colors.grey500,
             modifier = Modifier.size(20.dp),
         )
@@ -355,7 +359,7 @@ private fun BookReviewCard(
 @Composable
 private fun ReviewBlock(username: String, profileImageUrl: String?, rating: Int, date: String, review: String, alignEnd: Boolean) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
         horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -402,7 +406,8 @@ private fun ReviewBlock(username: String, profileImageUrl: String?, rating: Int,
 
 @Composable
 private fun StarRow(rating: Int) {
-    Row {
+    // 후기 묶음에 합쳐 읽히도록 mergeDescendants 없이 이름만 단다
+    Row(modifier = Modifier.a11yLabel(A11yLabels.RATING_OF.format(rating))) {
         for (i in 1..5) {
             val filled = i <= rating
             Icon(

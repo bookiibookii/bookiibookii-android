@@ -25,9 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -51,7 +55,8 @@ fun PublicCardViewerScreen(
                 .fillMaxWidth(0.82f)
                 .aspectRatio(320f / 520f)
                 .shareableCardShadow()
-                .clip(BookiiBookiiTheme.shape.round20),
+                .clip(BookiiBookiiTheme.shape.round20)
+                .semantics(mergeDescendants = true) { },
         ) {
             ShareableCard(card = card, cardVersion = cardVersion, modifier = Modifier.fillMaxSize())
         }
@@ -90,9 +95,9 @@ internal fun PublicViewerScaffold(
             // ic_logo_wordmark는 좌우 여백 15씩 포함(234x22) → 실제 로고 204x22 (Figma와 동일)
             Icon(
                 painter = painterResource(R.drawable.ic_logo_wordmark),
-                contentDescription = null,
+                contentDescription = A11yLabels.APP_NAME,
                 tint = colors.uiMain,
-                modifier = Modifier.height(22.dp),
+                modifier = Modifier.height(22.dp).a11yHeading(),
             )
         }
         HorizontalDivider(color = lineColor, thickness = 1.dp)
@@ -149,7 +154,7 @@ private fun FooterButton(
                 if (borderColor != null) Modifier.border(1.dp, borderColor, BookiiBookiiTheme.shape.round20)
                 else Modifier,
             )
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(

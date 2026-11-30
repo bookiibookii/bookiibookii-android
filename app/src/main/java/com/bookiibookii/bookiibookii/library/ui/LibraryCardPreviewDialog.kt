@@ -20,12 +20,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogWindowProvider
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -51,6 +54,7 @@ internal fun LibraryCardPreviewDialog(
             imageUri = imageUri,
             bookTitle = bookTitle,
             nickname = nickname,
+            onClose = onDismiss,
         )
     }
 }
@@ -67,13 +71,17 @@ private fun LibraryCardPreviewContent(
     imageUri: android.net.Uri? = null,
     bookTitle: String = "",
     nickname: String = "",
+    onClose: () -> Unit = {},
 ) {
+    // 닫기 버튼이 없는 미리보기라 카드 묶음에 닫기 동작을 단다
     Box(
         modifier = Modifier
             .width(320.dp)
             .height(520.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(BookiiBookiiTheme.colors.white),
+            .background(BookiiBookiiTheme.colors.white)
+            .semantics(mergeDescendants = true) { }
+            .a11yActions(A11yLabels.CLOSE to onClose),
     ) {
         when (mode) {
             AddCardMode.TEXT -> QuoteCardLayout(
