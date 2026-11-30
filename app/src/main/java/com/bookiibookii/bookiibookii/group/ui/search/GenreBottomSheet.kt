@@ -2,7 +2,6 @@ package com.bookiibookii.bookiibookii.group.ui.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,8 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetBtnStyle
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetChip
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetTwoBtnShort
@@ -161,6 +163,7 @@ fun GenreBottomSheet(
                     text = "장르",
                     style = BookiiBookiiTheme.typography.semibold20,
                     color = BookiiBookiiTheme.colors.grey900,
+                    modifier = Modifier.a11yHeading(),
                 )
                 Text(
                     text = headSummary(selectedCategory, selectedSubs, subGenres),
@@ -270,7 +273,7 @@ private fun GenreSubChip(
                 },
                 shape = shape,
             )
-            .clickable(onClick = onClick)
+            .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {

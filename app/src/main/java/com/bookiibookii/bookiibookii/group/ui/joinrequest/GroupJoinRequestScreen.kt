@@ -27,12 +27,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.ComRetryBus
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.group.GroupAppItem
 import com.bookiibookii.bookiibookii.error.ErrorActivity
@@ -145,7 +149,7 @@ fun GroupJoinRequestScreen(
                             text = "다시 시도",
                             style = BookiiBookiiTheme.typography.medium14,
                             color = BookiiBookiiTheme.colors.uiMain,
-                            modifier = Modifier.clickable(onClick = onRetry),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onRetry),
                         )
                     }
                 }
@@ -202,7 +206,9 @@ private fun GroupJoinRequestHeader(
                 text = "참여 요청 관리 ($requestCount)",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .a11yHeading(),
             )
         }
         HorizontalDivider(thickness = 1.dp, color = BookiiBookiiTheme.colors.grey200)
@@ -260,8 +266,9 @@ private fun JoinRequestUserRow(
             modifier = Modifier.size(48.dp),
             imageUrl = profileImageUrl,
             onClick = { onProfileClick(nickname) },
+            contentDescription = A11yLabels.USER_PROFILE_OF.format(nickname),
         )
-        Column {
+        Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
             Text(
                 text = nickname,
                 style = BookiiBookiiTheme.typography.medium15,
@@ -300,7 +307,9 @@ private fun JoinRequestBookRow(
     bookImage: String?,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -380,7 +389,7 @@ private fun JoinRequestAcceptDialog(nickname: String) {
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = "닫기",
+                    contentDescription = A11yLabels.CLOSE,
                     tint = BookiiBookiiTheme.colors.grey900,
                     modifier = Modifier.size(20.dp),
                 )
@@ -443,7 +452,7 @@ private fun JoinRequestRejectDialog(nickname: String) {
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = "닫기",
+                    contentDescription = A11yLabels.CLOSE,
                     tint = BookiiBookiiTheme.colors.grey900,
                     modifier = Modifier.size(20.dp),
                 )

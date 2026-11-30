@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -175,7 +176,7 @@ fun GroupSearchScreen(
                             text = "다시 시도",
                             style = BookiiBookiiTheme.typography.medium14,
                             color = BookiiBookiiTheme.colors.uiMain,
-                            modifier = Modifier.clickable(onClick = onRetry),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onRetry),
                         )
                     }
                 }

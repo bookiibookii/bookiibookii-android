@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -52,6 +53,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.ui.focus.onFocusChanged
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
 import com.bookiibookii.bookiibookii.group.ui.component.BookSearchDropdown
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -96,19 +101,21 @@ fun GroupApplyDialog(
                 text = "그룹 참여 신청",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .a11yHeading(),
             )
             Box(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(BookiiBookiiTheme.colors.grey100)
-                    .clickable(onClick = onDismiss),
+                    .clickable(role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = "닫기",
+                    contentDescription = A11yLabels.CLOSE,
                     tint = BookiiBookiiTheme.colors.grey900,
                     modifier = Modifier.size(20.dp),
                 )
@@ -215,11 +222,11 @@ private fun BookSearchField(
             } else {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
-                    contentDescription = "검색",
+                    contentDescription = A11yLabels.SEARCH,
                     tint = BookiiBookiiTheme.colors.grey500,
                     modifier = Modifier
                         .size(24.dp)
-                        .clickable { onSearchClick() },
+                        .clickable(role = Role.Button) { onSearchClick() },
                 )
             }
             BasicTextField(
@@ -242,7 +249,8 @@ private fun BookSearchField(
                 // 포커스를 잃으면(바깥 탭·키보드 내림) 목록을 접고, 다시 누르면 남은 결과로 편다
                 modifier = Modifier
                     .weight(1f)
-                    .onFocusChanged { if (it.isFocused) onFieldFocused() else onDismissDropdown() },
+                    .onFocusChanged { if (it.isFocused) onFieldFocused() else onDismissDropdown() }
+                    .a11yLabel(A11yLabels.BOOK_SEARCH_INPUT),
                 decorationBox = { innerTextField ->
                     Box {
                         if (fieldValue.text.isEmpty()) {
@@ -258,11 +266,16 @@ private fun BookSearchField(
             )
             Icon(
                 painter = painterResource(R.drawable.ic_x),
-                contentDescription = "초기화",
+                // 고른 책이 있으면 그 선택까지 지운다
+                contentDescription = if (bookSelected) {
+                    A11yLabels.DELETE_OF.format(displayedQuery)
+                } else {
+                    A11yLabels.CLEAR_TEXT
+                },
                 tint = BookiiBookiiTheme.colors.black,
                 modifier = Modifier
                     .size(20.dp)
-                    .clickable { onClearClick() },
+                    .clickable(role = Role.Button) { onClearClick() },
             )
         }
         if (showDropdown) {
@@ -295,7 +308,9 @@ private fun BookSearchField(
                 text = hint,
                 style = BookiiBookiiTheme.typography.regular14,
                 color = BookiiBookiiTheme.colors.grey600,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .a11yPolite(),
             )
         }
     }
@@ -335,7 +350,9 @@ private fun ApplyMessageField(
                     color = BookiiBookiiTheme.colors.grey900,
                 ),
                 cursorBrush = SolidColor(BookiiBookiiTheme.colors.uiMain),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .a11yLabel(A11yLabels.APPLY_MESSAGE_INPUT),
                 decorationBox = { innerTextField ->
                     Box(modifier = Modifier.fillMaxWidth()) {
                         if (value.isEmpty()) {
@@ -375,7 +392,7 @@ private fun ApplyFooterButton(
             .height(48.dp)
             .clip(BookiiBookiiTheme.shape.round16)
             .background(container)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(

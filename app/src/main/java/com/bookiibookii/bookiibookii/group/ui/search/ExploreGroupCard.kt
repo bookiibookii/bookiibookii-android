@@ -15,9 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookCover
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -45,7 +49,8 @@ fun ExploreGroupCard(
             .fillMaxWidth()
             .clip(BookiiBookiiTheme.shape.round20)
             .background(BookiiBookiiTheme.colors.white)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .a11yLabel(A11yLabels.GROUP_CARD_OF.format(groupName, title.stripBookSubtitle(), expectedDays))
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -122,6 +127,7 @@ fun ExploreGroupCard(
                         text = "·",
                         style = BookiiBookiiTheme.typography.regular15,
                         color = BookiiBookiiTheme.colors.grey700,
+                        modifier = Modifier.a11yHidden(),
                     )
                     Text(
                         text = groupName,
