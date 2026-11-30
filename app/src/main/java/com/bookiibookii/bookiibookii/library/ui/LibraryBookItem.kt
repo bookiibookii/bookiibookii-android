@@ -117,6 +117,7 @@ internal fun LibraryBookListItem(book: LibraryBook, onClick: () -> Unit) {
             .clip(RoundedCornerShape(16.dp))
             .background(BookiiBookiiTheme.colors.white)
             .clickable(role = Role.Button) { onClick() }
+            .a11yLabel(A11yLabels.BOOK_DETAIL_OF.format(book.title.stripBookSubtitle()))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

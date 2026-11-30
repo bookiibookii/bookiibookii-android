@@ -44,6 +44,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.common.stripBookSubtitle
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
@@ -439,7 +440,14 @@ private fun LazyListScope.libraryBookRows(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 row.forEach { book ->
-                    LibraryBookGridItem(book = book, modifier = Modifier.weight(1f).clickable(role = Role.Button) { onBookClick(book) })
+                    LibraryBookGridItem(
+                        book = book,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(role = Role.Button) { onBookClick(book) }
+                            // 카드가 화면 끝에 걸려 글자가 안 보여도 이름이 남게 카드 자체에 라벨을 둔다
+                            .a11yLabel(A11yLabels.BOOK_DETAIL_OF.format(book.title.stripBookSubtitle())),
+                    )
                 }
                 repeat(3 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
