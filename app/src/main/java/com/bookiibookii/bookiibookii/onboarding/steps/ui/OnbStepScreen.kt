@@ -31,6 +31,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -202,6 +206,7 @@ private fun InAppToastBanner(
     val shape = BookiiBookiiTheme.shape.round16
     Row(
         modifier = modifier
+            .a11yPolite()
             .shadow(
                 elevation = 8.dp,
                 shape = shape,
@@ -249,12 +254,12 @@ private fun OnbStepHeader(onBack: () -> Unit) {
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(colors.white)
-                    .clickable(onClick = onBack),
+                    .clickable(role = Role.Button, onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron),
-                    contentDescription = "뒤로가기",
+                    contentDescription = A11yLabels.BACK,
                     modifier = Modifier.size(24.dp),
                     tint = Color.Unspecified
                 )
@@ -279,7 +284,9 @@ private fun OnbStepHeader(onBack: () -> Unit) {
 private fun OnbStepProgressBar(currentStep: Int, modifier: Modifier = Modifier) {
     val colors = BookiiBookiiTheme.colors
     Row(
-        modifier = modifier.height(8.dp),
+        modifier = modifier
+            .height(8.dp)
+            .a11yLabel(A11yLabels.STEP_PROGRESS_OF.format(currentStep, 4)),
         verticalAlignment = Alignment.CenterVertically
     ) {
         repeat(4) { index ->

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 @Composable
@@ -41,7 +42,12 @@ fun OnbSubHeadCard(
                     }
                 }
             }
-            Text(title, style = typography.medium24, color = colors.grey900)
+            Text(
+                title,
+                style = typography.medium24,
+                color = colors.grey900,
+                modifier = Modifier.a11yHeading(),
+            )
         }
         Text(description, style = typography.regular16, color = colors.grey500)
     }

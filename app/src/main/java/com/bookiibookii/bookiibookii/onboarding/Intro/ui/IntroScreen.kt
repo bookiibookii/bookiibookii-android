@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
@@ -41,6 +42,8 @@ import com.bookiibookii.bookiibookii.onboarding.Intro.ui.component.LibraryPrevie
 import com.bookiibookii.bookiibookii.onboarding.Intro.ui.component.ReviewPreviewCard
 import com.bookiibookii.bookiibookii.onboarding.Intro.ui.component.TrackerPreviewCard
 import androidx.compose.ui.tooling.preview.Preview
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 import kotlinx.coroutines.delay
 
@@ -116,11 +119,12 @@ fun IntroScreen(onStart: () -> Unit, initialPage: Int = 0) {
                     // Page 1: 로고 정중앙
                     0 -> Image(
                         painter = painterResource(R.drawable.ic_logo_wordmark),
-                        contentDescription = null,
+                        contentDescription = A11yLabels.APP_NAME,
                         colorFilter = ColorFilter.tint(BookiiBookiiTheme.colors.uiMain),
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .width(300.dp),
+                            .width(300.dp)
+                            .a11yHeading(),
                     )
 
                     // Page 2: 슬로건1 — "읽고, 교환하고, 기록해요." (SUITE Medium 24)
@@ -232,6 +236,7 @@ fun IntroScreen(onStart: () -> Unit, initialPage: Int = 0) {
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(BookiiBookiiTheme.colors.grey900)
                                 .clickable(
+                                    role = Role.Button,
                                     onClick = onStart,
                                     indication = null,
                                     interactionSource = remember { MutableInteractionSource() },

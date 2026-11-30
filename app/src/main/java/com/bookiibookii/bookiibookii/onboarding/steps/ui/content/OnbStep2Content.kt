@@ -32,6 +32,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,7 @@ import com.bookiibookii.bookiibookii.onboarding.steps.model.OnbState
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.OnbSubHeadCard
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.LifeBookSearchDialog
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 @Composable
@@ -115,8 +118,10 @@ private fun LifeBookSlot(
 
     if (book != null) {
         val isSingleBook = totalBooks == 1
+        val displayTitle = book.title.stripBookSubtitle()
+        // 표지 · 제목 · 저자를 한 번에 읽는다. 수정/삭제 버튼은 따로 남는다
         Column(
-            modifier = modifier,
+            modifier = modifier.semantics(mergeDescendants = true) { },
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
@@ -129,7 +134,7 @@ private fun LifeBookSlot(
             ) {
                 AsyncImage(
                     model = book.image,
-                    contentDescription = book.title,
+                    contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -140,21 +145,25 @@ private fun LifeBookSlot(
                         .size(24.dp)
                         .clip(CircleShape)
                         .background(colors.grey100)
-                        .clickable(onClick = if (isSingleBook) onClick else onRemove),
+                        .clickable(role = Role.Button, onClick = if (isSingleBook) onClick else onRemove),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(
                             if (isSingleBook) R.drawable.ic_edit else R.drawable.ic_x
                         ),
-                        contentDescription = if (isSingleBook) "수정" else "삭제",
+                        contentDescription = if (isSingleBook) {
+                            A11yLabels.EDIT
+                        } else {
+                            A11yLabels.DELETE_OF.format(displayTitle)
+                        },
                         tint = colors.grey700,
                         modifier = Modifier.size(16.dp)
                     )
                 }
             }
             Text(
-                text = book.title.stripBookSubtitle(),
+                text = displayTitle,
                 style = typography.semibold14,
                 color = colors.grey900,
                 maxLines = 1,
@@ -175,7 +184,7 @@ private fun LifeBookSlot(
                 .height(170.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(colors.grey200)
-                .clickable(onClick = onClick),
+                .clickable(role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
             Box(
@@ -187,7 +196,7 @@ private fun LifeBookSlot(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_plus),
-                    contentDescription = "책 추가",
+                    contentDescription = A11yLabels.ADD_LIFE_BOOK,
                     tint = colors.white,
                     modifier = Modifier.size(24.dp)
                 )

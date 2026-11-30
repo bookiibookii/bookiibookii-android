@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 import com.bookiibookii.bookiibookii.ui.theme.Kakao
@@ -100,6 +105,7 @@ fun LoginScreen(
                     text = "로그인이 성공적으로 완료되었습니다",
                     style = BookiiBookiiTheme.typography.medium16,
                     color = Color.White,
+                    modifier = Modifier.a11yPolite(),
                 )
             } else if (!isLoading) {
                 // SNS 안내 문구
@@ -114,12 +120,14 @@ fun LoginScreen(
                     SnsLoginButton(
                         iconRes = R.drawable.ic_kakao,
                         backgroundColor = Kakao,
+                        label = A11yLabels.LOGIN_KAKAO,
                         onClick = onKakaoClick,
                     )
                     Spacer(Modifier.width(24.dp))
                     SnsLoginButton(
                         iconRes = R.drawable.ic_google,
                         backgroundColor = Color.White,
+                        label = A11yLabels.LOGIN_GOOGLE,
                         onClick = onGoogleClick,
                     )
                 }
@@ -143,6 +151,7 @@ fun LoginScreen(
 private fun SnsLoginButton(
     iconRes: Int,
     backgroundColor: Color,
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -150,7 +159,8 @@ private fun SnsLoginButton(
         modifier = modifier
             .size(80.dp)
             .background(backgroundColor, CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .a11yLabel(label),
         contentAlignment = Alignment.Center,
     ) {
         Image(
@@ -200,7 +210,11 @@ private fun TermsNoticeText(
             color = Color.White,
             textAlign = TextAlign.Center,
         ),
-        modifier = modifier,
+        // 문장 속 두 링크는 노드가 따로 없어 접근성 동작으로 연다
+        modifier = modifier.a11yActions(
+            A11yLabels.OPEN_TERMS to onTermsClick,
+            A11yLabels.OPEN_PRIVACY_POLICY to onPrivacyClick,
+        ),
         onClick = { offset ->
             annotatedString.getStringAnnotations(tag = "TERMS", start = offset, end = offset)
                 .firstOrNull()?.let { onTermsClick() }

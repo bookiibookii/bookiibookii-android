@@ -29,6 +29,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
@@ -45,6 +54,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,7 +131,12 @@ private fun BirthdatePickerContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("생년월일", style = typography.semibold20, color = colors.grey900)
+            Text(
+                "생년월일",
+                style = typography.semibold20,
+                color = colors.grey900,
+                modifier = Modifier.a11yHeading(),
+            )
             // 생년월일은 오늘 이전 날짜여야 하므로, 오늘 또는 미래면 완료를 막는다.
             val selYear = 1924 + selectedYearIndex
             val selMonth = selectedMonthIndex + 1
@@ -133,7 +148,8 @@ private fun BirthdatePickerContent(
                 text = "완료",
                 style = typography.regular20,
                 color = if (isTodayOrFuture) colors.grey300 else colors.grey500,
-                modifier = if (isTodayOrFuture) Modifier else Modifier.clickable {
+                // 비활성일 때 탭은 원래도 아무 일 없었고, 이제 "사용 중지됨" 으로 읽힌다
+                modifier = Modifier.clickable(enabled = !isTodayOrFuture, role = Role.Button) {
                     onDone(selYear, selMonth, selDay)
                 }
             )
@@ -163,6 +179,7 @@ private fun BirthdatePickerContent(
         ) {
             WheelPickerColumn(
                 items = years,
+                label = A11yLabels.PICKER_YEAR,
                 initialIndex = selectedYearIndex,
                 onSelectedChanged = { selectedYearIndex = it },
                 selectedItemShape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp),
@@ -170,6 +187,7 @@ private fun BirthdatePickerContent(
             )
             WheelPickerColumn(
                 items = months,
+                label = A11yLabels.PICKER_MONTH,
                 initialIndex = selectedMonthIndex,
                 onSelectedChanged = { selectedMonthIndex = it },
                 selectedItemShape = RectangleShape,
@@ -177,6 +195,7 @@ private fun BirthdatePickerContent(
             )
             WheelPickerColumn(
                 items = days,
+                label = A11yLabels.PICKER_DAY,
                 initialIndex = selectedDayIndex,
                 onSelectedChanged = { selectedDayIndex = it },
                 selectedItemShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp),
@@ -189,6 +208,7 @@ private fun BirthdatePickerContent(
 @Composable
 private fun WheelPickerColumn(
     items: List<String>,
+    label: String,
     initialIndex: Int,
     onSelectedChanged: (Int) -> Unit,
     selectedItemShape: Shape = RoundedCornerShape(20.dp),
@@ -217,7 +237,25 @@ private fun WheelPickerColumn(
 
     LazyColumn(
         state = listState,
-        modifier = modifier.height(itemHeightDp * 5 + itemGapDp * 4),
+        modifier = modifier
+            .height(itemHeightDp * 5 + itemGapDp * 4)
+            // 휠 한 열을 값 조절 요소 하나로 읽힌다. 항목 · 앞뒤 빈 칸은 트리에서 빠진다(터치는 그대로)
+            .clearAndSetSemantics {
+                contentDescription = label
+                stateDescription = items[selectedIndex]
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    current = selectedIndex.toFloat(),
+                    range = 0f..(items.size - 1).toFloat(),
+                    steps = (items.size - 2).coerceAtLeast(0),
+                )
+                setProgress { value ->
+                    val target = value.roundToInt().coerceIn(0, items.size - 1)
+                    if (target != selectedIndex) {
+                        scope.launch { listState.animateScrollToItem(target) }
+                    }
+                    true
+                }
+            },
         flingBehavior = snapBehavior,
         verticalArrangement = Arrangement.spacedBy(itemGapDp)
     ) {

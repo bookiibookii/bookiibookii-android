@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -45,6 +47,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,6 +67,9 @@ import com.bookiibookii.bookiibookii.onboarding.steps.model.ProfileImageUploadSt
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.BirthdatePickerBottomSheet
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.OnbSubHeadCard
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.ProfilePhotoBottomSheet
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -221,13 +227,13 @@ internal fun ProfileImageSection(
                 .align(Alignment.BottomEnd)
                 .clip(CircleShape)
                 .background(colors.grey600)
-                .clickable(enabled = !isUploading, onClick = onEditClick)
+                .clickable(enabled = !isUploading, role = Role.Button, onClick = onEditClick)
                 .padding(6.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_camera),
-                contentDescription = "프로필 사진 변경",
+                contentDescription = A11yLabels.CHANGE_PROFILE_PHOTO,
                 tint = colors.white,
                 modifier = Modifier.fillMaxSize()
             )
@@ -271,7 +277,10 @@ private fun NicknameSection(
             BasicTextField(
                 value = nickname,
                 onValueChange = onNicknameChange,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .a11yLabel(A11yLabels.NICKNAME_INPUT),
                 textStyle = TextStyle(
                     fontFamily = BookiiBookiiTheme.typography.regular16.fontFamily,
                     fontSize = 16.sp,
@@ -300,7 +309,7 @@ private fun NicknameSection(
                     .height(40.dp)
                     .clip(BookiiBookiiTheme.shape.round16)
                     .background(checkBg)
-                    .clickable(enabled = isCheckEnabled, onClick = onCheckClick)
+                    .clickable(enabled = isCheckEnabled, role = Role.Button, onClick = onCheckClick)
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -336,7 +345,7 @@ private fun GenderSection(selectedGender: String?, onGenderSelected: (String) ->
             Text("*", style = typography.medium16, color = colors.uiMain)
         }
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             GenderButton("여성", selectedGender == "FEMALE", { onGenderSelected("FEMALE") }, Modifier.weight(1f))
@@ -356,7 +365,7 @@ private fun GenderButton(text: String, selected: Boolean, onClick: () -> Unit, m
             .clip(BookiiBookiiTheme.shape.round16)
             .background(if (selected) colors.uiMainPale else colors.white)
             .border(1.dp, if (selected) colors.uiMain150 else colors.grey300, BookiiBookiiTheme.shape.round16)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -381,7 +390,9 @@ private fun BirthdateSection(birthdateText: String, isBirthdateSet: Boolean, onC
                 .clip(BookiiBookiiTheme.shape.round16)
                 .border(1.dp, colors.grey300, BookiiBookiiTheme.shape.round16)
                 .background(colors.white)
-                .clickable(onClick = onClick)
+                .clickable(role = Role.Button, onClick = onClick)
+                .a11yLabel(A11yLabels.SELECT_BIRTHDATE)
+                .a11yState(if (isBirthdateSet) birthdateText else null)
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
