@@ -41,6 +41,8 @@ import com.bookiibookii.bookiibookii.home.HomeViewModel
 import com.bookiibookii.bookiibookii.home.ui.component.HomeSearchCreateRow
 import com.bookiibookii.bookiibookii.home.ui.component.HomeTabRow
 import com.bookiibookii.bookiibookii.home.ui.component.HomeWelcomeSection
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
 import com.bookiibookii.bookiibookii.ui.component.BookiiTopBar
 import com.bookiibookii.bookiibookii.home.ui.content.homeAppliedContent
 import com.bookiibookii.bookiibookii.home.ui.content.homeMyGroupsContent
@@ -136,7 +138,9 @@ internal fun HomeScreen(
                 state = lazyListState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(BookiiBookiiTheme.colors.uiBg),
+                    .background(BookiiBookiiTheme.colors.uiBg)
+                    // 당겨서 새로고침을 대신할 접근성 동작
+                    .a11yActions(A11yLabels.REFRESH to onRefresh),
                 contentPadding = PaddingValues(bottom = 100.dp),
             ) {
                 // [0] 웰컴섹션 — 맨 위에서만 보임

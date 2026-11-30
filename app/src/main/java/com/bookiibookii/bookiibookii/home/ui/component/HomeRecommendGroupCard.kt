@@ -30,10 +30,13 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import android.graphics.BlurMaskFilter
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.data.model.group.GroupItem
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookCover
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -76,7 +79,10 @@ internal fun RecommendGroupRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp),
+                    .padding(top = 12.dp)
+                    .a11yLabel(
+                        A11yLabels.PAGE_POSITION_OF.format(pagerState.currentPage + 1, groups.size),
+                    ),
                 horizontalArrangement = Arrangement.Center,
             ) {
                 groups.indices.forEach { index ->
@@ -128,7 +134,14 @@ private fun HomeRecommendGroupCard(
             }
             .clip(shape)
             .background(colors.white)
-            .clickable(onClick = onClick)
+            .a11yLabel(
+                A11yLabels.GROUP_CARD_OF.format(
+                    group.groupName,
+                    group.title.stripBookSubtitle(),
+                    group.readingPeriod,
+                ),
+            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

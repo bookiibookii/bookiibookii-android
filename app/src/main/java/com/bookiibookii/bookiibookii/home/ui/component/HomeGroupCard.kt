@@ -21,10 +21,13 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import android.graphics.BlurMaskFilter
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.data.model.group.GroupItem
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookCover
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -60,7 +63,14 @@ internal fun HomeGroupCard(
             }
             .clip(BookiiBookiiTheme.shape.round20)
             .background(colors.white)
-            .clickable(onClick = onClick)
+            .a11yLabel(
+                A11yLabels.GROUP_CARD_OF.format(
+                    group.groupName,
+                    group.title.stripBookSubtitle(),
+                    group.readingPeriod,
+                ),
+            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
