@@ -26,12 +26,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.data.model.location.PlaceSearchResult
 import com.bookiibookii.bookiibookii.group.ui.search.SearchInputField
@@ -90,7 +93,9 @@ private fun PlaceSearchContent(
                 text = "장소 검색",
                 style = BookiiBookiiTheme.typography.semibold18,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .a11yHeading(),
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.size(40.dp))
@@ -103,6 +108,7 @@ private fun PlaceSearchContent(
             onSearch = onSearch,
             hint = "장소명, 주소로 검색",
             autoFocus = true,
+            inputLabel = A11yLabels.PLACE_SEARCH_INPUT,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -132,7 +138,7 @@ private fun PlaceSearchContent(
                             text = "다시 시도",
                             style = BookiiBookiiTheme.typography.medium14,
                             color = BookiiBookiiTheme.colors.uiMain,
-                            modifier = Modifier.clickable(onClick = onRetry),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onRetry),
                         )
                     }
                 }
@@ -212,7 +218,7 @@ private fun PlaceResultRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

@@ -24,11 +24,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -42,6 +45,8 @@ fun SearchInputField(
     modifier: Modifier = Modifier,
     hint: String = "그룹명, 도서명, 저자로 검색",
     autoFocus: Boolean = false,
+    // 입력칸 읽기 이름. 다른 화면에서 쓰면 그 화면에 맞는 이름을 넘긴다
+    inputLabel: String = A11yLabels.GROUP_SEARCH_INPUT,
 ) {
     val shape = RoundedCornerShape(
         topStart = 20.dp,
@@ -80,7 +85,8 @@ fun SearchInputField(
             keyboardActions = KeyboardActions(onSearch = { submit() }),
             modifier = Modifier
                 .weight(1f)
-                .focusRequester(focusRequester),
+                .focusRequester(focusRequester)
+                .a11yLabel(inputLabel),
             decorationBox = { innerTextField ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) {
@@ -107,12 +113,12 @@ fun SearchInputField(
                         BookiiBookiiTheme.colors.grey900
                     },
                 )
-                .clickable { submit() },
+                .clickable(role = Role.Button) { submit() },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_search),
-                contentDescription = "검색",
+                contentDescription = A11yLabels.SEARCH,
                 tint = BookiiBookiiTheme.colors.white,
                 modifier = Modifier.size(24.dp),
             )

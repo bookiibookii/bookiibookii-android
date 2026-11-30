@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -30,10 +32,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.notification.model.NotificationIconStyle
 import com.bookiibookii.bookiibookii.notification.model.NotificationTab
@@ -117,11 +123,12 @@ private fun NotificationHeader(
                 color = BookiiBookiiTheme.colors.grey900,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(horizontal = 48.dp),
+                    .padding(horizontal = 48.dp)
+                    .a11yHeading(),
             )
             HeaderIconButton(
                 iconRes = R.drawable.ic_plus,
-                contentDescription = "키워드 알림 설정",
+                contentDescription = A11yLabels.KEYWORD_NOTIFICATION_SETTINGS,
                 onClick = onAddClick,
                 modifier = Modifier.align(Alignment.CenterEnd),
             )
@@ -146,7 +153,7 @@ private fun HeaderIconButton(
         modifier = modifier
             .size(40.dp)
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -168,7 +175,8 @@ private fun NotificationTabRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(BookiiBookiiTheme.colors.uiBg)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         NotificationTabButton(
@@ -211,7 +219,7 @@ private fun NotificationTabButton(
                     )
                 },
             )
-            .clickable(onClick = onClick),
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -233,7 +241,8 @@ private fun NotificationCard(
             .fillMaxWidth()
             .clip(BookiiBookiiTheme.shape.round20)
             .background(BookiiBookiiTheme.colors.white)
-            .clickable(onClick = onClick)
+            .a11yState(if (item.isUnread) A11yLabels.UNREAD else null)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.Top,
