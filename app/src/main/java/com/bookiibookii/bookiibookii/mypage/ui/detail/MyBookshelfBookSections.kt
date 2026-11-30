@@ -152,16 +152,20 @@ internal fun LifeBookSection(
                                     .clickable(role = Role.Button) {
                                         if (lifeBooks.size == 1) { editingBook = book; showSearchDialog = true }
                                         else { onDeleteFavoriteBook(book.userBookId) }
-                                    },
+                                    }
+                                    // 라벨을 누르는 요소에 둬야 아이콘이 화면 밖에 걸려도 이름이 남는다
+                                    .a11yLabel(
+                                        if (lifeBooks.size == 1) {
+                                            A11yLabels.EDIT_OF.format(book.title.stripBookSubtitle())
+                                        } else {
+                                            A11yLabels.DELETE_OF.format(book.title.stripBookSubtitle())
+                                        },
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     painter = painterResource(if (lifeBooks.size == 1) R.drawable.ic_edit else R.drawable.ic_x),
-                                    contentDescription = if (lifeBooks.size == 1) {
-                                        A11yLabels.EDIT_OF.format(book.title.stripBookSubtitle())
-                                    } else {
-                                        A11yLabels.DELETE_OF.format(book.title.stripBookSubtitle())
-                                    },
+                                    contentDescription = null,
                                     tint = BookiiBookiiTheme.colors.grey700,
                                     modifier = Modifier.size(16.dp),
                                 )
@@ -181,13 +185,18 @@ internal fun LifeBookSection(
                         }
                     }
                 } else {
-                    Column(modifier = Modifier.weight(1f).clickable(role = Role.Button) { editingBook = null; showSearchDialog = true }) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(role = Role.Button) { editingBook = null; showSearchDialog = true }
+                            .a11yLabel(A11yLabels.ADD_LIFE_BOOK),
+                    ) {
                         Box(
                             modifier = Modifier.fillMaxWidth().aspectRatio(119f / 170f).clip(RoundedCornerShape(10.dp)).background(BookiiBookiiTheme.colors.grey100),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(BookiiBookiiTheme.colors.grey200), contentAlignment = Alignment.Center) {
-                                Icon(painter = painterResource(R.drawable.ic_plus), contentDescription = A11yLabels.ADD_LIFE_BOOK, tint = BookiiBookiiTheme.colors.white, modifier = Modifier.size(24.dp))
+                                Icon(painter = painterResource(R.drawable.ic_plus), contentDescription = null, tint = BookiiBookiiTheme.colors.white, modifier = Modifier.size(24.dp))
                             }
                         }
                         Spacer(modifier = Modifier.height(52.dp))
