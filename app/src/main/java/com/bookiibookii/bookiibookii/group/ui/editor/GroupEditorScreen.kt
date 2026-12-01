@@ -448,7 +448,7 @@ private fun BookSearchSection(
                         CircularProgressIndicator(
                             color = BookiiBookiiTheme.colors.uiMain,
                             strokeWidth = 2.dp,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(18.dp).a11yLabel(A11yLabels.LOADING),
                         )
                     }
                 } else {

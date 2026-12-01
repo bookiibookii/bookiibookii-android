@@ -1,7 +1,6 @@
 package com.bookiibookii.bookiibookii.mypage.ui.main
 
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -300,9 +299,10 @@ internal fun ProfileShareCardContent(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_repressentative_book),
-                contentDescription = null,
+                // 글자를 그림으로 그린 섹션 제목이라 그 글자를 이름으로 읽는다
+                contentDescription = A11yLabels.REPRESENTATIVE_BOOKS,
                 tint = Color.Unspecified,
-                modifier = Modifier.width(167.dp).height(24.dp),
+                modifier = Modifier.width(167.dp).height(24.dp).a11yHeading(),
             )
         }
 

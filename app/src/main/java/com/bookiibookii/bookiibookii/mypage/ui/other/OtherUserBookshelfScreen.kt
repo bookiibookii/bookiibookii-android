@@ -41,7 +41,10 @@ import com.bookiibookii.bookiibookii.data.model.mypage.OtherUserBookshelfResult
 import com.bookiibookii.bookiibookii.mypage.ui.detail.BookGridView
 import com.bookiibookii.bookiibookii.mypage.ui.main.BookSpineItem
 import com.bookiibookii.bookiibookii.mypage.vm.OtherUserBookshelfViewModel.BookshelfError
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -63,7 +66,7 @@ fun OtherUserBookshelfScreen(
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
                         color = BookiiBookiiTheme.colors.uiMain,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(40.dp).a11yLabel(A11yLabels.LOADING),
                     )
                 }
             }
@@ -167,7 +170,9 @@ private fun OtherRepresentativeBooksSection(nickname: String, books: List<OtherR
                     text = "${books.size}/7권",
                     style = BookiiBookiiTheme.typography.regular11,
                     color = BookiiBookiiTheme.colors.grey700,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .a11yText(A11yLabels.BOOK_COUNT_OF.format(books.size, 7)),
                 )
             }
         }
@@ -231,7 +236,9 @@ private fun OtherFavoriteBooksSection(nickname: String, favoriteBooks: List<Favo
                     text = "${favoriteBooks.size}/3권",
                     style = BookiiBookiiTheme.typography.regular11,
                     color = BookiiBookiiTheme.colors.grey700,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .a11yText(A11yLabels.BOOK_COUNT_OF.format(favoriteBooks.size, 3)),
                 )
             }
         }

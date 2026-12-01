@@ -21,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
@@ -70,7 +72,8 @@ fun FilterChip(
 fun BottomSheetChip(
     text: String,
     selected: Boolean,
-    onClick: () -> Unit,
+    // null 이면 누를 수 없는 표시용 칩(선택 상태만 읽힌다)
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     // 단일 선택은 RadioButton, 여러 개 고르는 칩은 Checkbox 를 넘긴다
     role: Role = Role.RadioButton,
@@ -95,7 +98,13 @@ fun BottomSheetChip(
                     )
                 },
             )
-            .selectable(selected = selected, role = role, onClick = onClick)
+            .then(
+                if (onClick != null) {
+                    Modifier.selectable(selected = selected, role = role, onClick = onClick)
+                } else {
+                    Modifier.semantics(mergeDescendants = true) { this.selected = selected }
+                },
+            )
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {

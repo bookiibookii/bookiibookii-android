@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -80,6 +81,7 @@ import com.bookiibookii.bookiibookii.common.DateUtils
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
@@ -480,36 +482,49 @@ private fun CommentItemRow(
     val isPressed by interactionSource.collectIsPressedAsState()
 
     Box(modifier = Modifier.padding(start = indentStart)) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { rowSize = it }
                 .background(
                     if (isPressed) BookiiBookiiTheme.colors.grey100 else Color.Transparent,
                 )
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = {},
-                    // 본인 댓글에만 long-press 허용. 타인은 null이라 무반응
-                    onLongClickLabel = if (isMine) A11yLabels.DELETE else null,
-                    onLongClick = if (isMine) ({ showPopover = true }) else null,
-                )
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top,
+                // 행 글자는 한 덩어리로 읽고, 본인 댓글의 길게 누르기(삭제)는 대체 동작으로 연다
+                .semantics(mergeDescendants = true) { }
+                .then(if (isMine) Modifier.a11yActions(A11yLabels.DELETE to { showPopover = true }) else Modifier),
         ) {
-            ProfilePlaceholder(
-                modifier = Modifier.size(profileSize),
-                imageUrl = comment.writer.profileImage,
+            // 터치 전용 층: 누름 강조와 길게 누르기를 받는다. 누를 일이 없는 빈 클릭이 읽히지 않게 트리에서는 뺀다
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .a11yHidden()
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = {},
+                        // 본인 댓글에만 long-press 허용. 타인은 null이라 무반응
+                        onLongClick = if (isMine) ({ showPopover = true }) else null,
+                    ),
             )
-            CommentMetaAndBody(
-                nickname = comment.writer.name,
-                nicknameColor = nicknameColorFor(comment.writer.role),
-                createdAt = comment.createdAt,
-                secret = comment.secret,
-                content = comment.content,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                ProfilePlaceholder(
+                    modifier = Modifier.size(profileSize),
+                    imageUrl = comment.writer.profileImage,
+                )
+                CommentMetaAndBody(
+                    nickname = comment.writer.name,
+                    nicknameColor = nicknameColorFor(comment.writer.role),
+                    createdAt = comment.createdAt,
+                    secret = comment.secret,
+                    content = comment.content,
+                )
+            }
         }
         if (showPopover) {
             val density = LocalDensity.current

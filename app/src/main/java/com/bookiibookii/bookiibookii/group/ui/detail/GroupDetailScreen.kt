@@ -339,7 +339,7 @@ fun GroupDetailScreen(
         ) {
             when {
                 uiState.loading && uiState.detail == null -> {
-                    CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain)
+                    CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain)
                 }
 
                 uiState.error != null && uiState.detail == null -> {

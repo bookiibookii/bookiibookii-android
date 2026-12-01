@@ -139,7 +139,7 @@ private fun LifeBookSearchDialogContent(
         )
 
         if (submitting) {
-            CircularProgressIndicator(modifier = Modifier.size(24.dp), color = colors.uiMain)
+            CircularProgressIndicator(modifier = Modifier.size(24.dp).a11yLabel(A11yLabels.LOADING), color = colors.uiMain)
             Text("등록 중…", style = typography.regular16)
         }
         if (submitError != null) {
@@ -154,7 +154,7 @@ private fun LifeBookSearchDialogContent(
                 ) {
                     CircularProgressIndicator(
                         color = colors.uiMain,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(32.dp).a11yLabel(A11yLabels.LOADING)
                     )
                 }
             }

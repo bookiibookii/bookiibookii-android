@@ -1,11 +1,12 @@
 package com.bookiibookii.bookiibookii.mypage.ui.main
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetBtnStyle
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetTwoBtnShort
 import com.bookiibookii.bookiibookii.ui.component.FooterButton
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.data.model.location.DeliveryAddress
 import com.bookiibookii.bookiibookii.ui.component.DaumAddressWebView
@@ -583,16 +583,25 @@ private fun DeliveryBottomSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                // 글자와 스위치를 한 스위치로 읽고 누른다(보이는 글자가 곧 이름). 눌림 효과는 원래처럼 두지 않는다
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = isPrimary,
+                        interactionSource = null,
+                        indication = null,
+                        role = Role.Switch,
+                        onValueChange = { isPrimary = it },
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                // 스위치가 같은 이름을 읽으므로 글자는 트리에서 뺀다
-                Text(text = "대표 배송지로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHidden())
+                Text(text = "대표 배송지로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
                 Switch(
                     checked = isPrimary,
-                    onCheckedChange = { isPrimary = it },
-                    modifier = Modifier.a11yLabel(A11yLabels.SET_DEFAULT_ADDRESS),
+                    onCheckedChange = null,
+                    // onCheckedChange 가 null 이면 Switch 가 최소 터치 크기를 빼므로 같은 크기를 직접 둔다
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = BookiiBookiiTheme.colors.white,
                         checkedTrackColor = BookiiBookiiTheme.colors.uiMain,
@@ -716,16 +725,25 @@ private fun ExchangePlaceBottomSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                // 글자와 스위치를 한 스위치로 읽고 누른다(보이는 글자가 곧 이름). 눌림 효과는 원래처럼 두지 않는다
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = isPrimary,
+                        interactionSource = null,
+                        indication = null,
+                        role = Role.Switch,
+                        onValueChange = { isPrimary = it },
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                // 스위치가 같은 이름을 읽으므로 글자는 트리에서 뺀다
-                Text(text = "대표 장소로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHidden())
+                Text(text = "대표 희망 교환 장소로 설정", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
                 Switch(
                     checked = isPrimary,
-                    onCheckedChange = { isPrimary = it },
-                    modifier = Modifier.a11yLabel(A11yLabels.SET_DEFAULT_EXCHANGE_PLACE),
+                    onCheckedChange = null,
+                    // onCheckedChange 가 null 이면 Switch 가 최소 터치 크기를 빼므로 같은 크기를 직접 둔다
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = BookiiBookiiTheme.colors.white,
                         checkedTrackColor = BookiiBookiiTheme.colors.uiMain,

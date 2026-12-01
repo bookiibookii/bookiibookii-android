@@ -36,6 +36,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.api.RetrofitClient
 import com.bookiibookii.bookiibookii.library.ui.PublicCardViewerScreen
@@ -78,7 +80,7 @@ class PublicCardViewerActivity : ComponentActivity() {
                 }
 
                 when (val s = state) {
-                    ViewerState.Loading -> CenterBox { CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain) }
+                    ViewerState.Loading -> CenterBox { CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain) }
                     ViewerState.Error -> CenterBox {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,

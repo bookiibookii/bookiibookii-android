@@ -247,7 +247,7 @@ fun RegionBottomSheet(
                     .verticalScroll(rememberScrollState()),
             ) {
                 if (currentCity == null) {
-                    BottomSheetChip(text = NATIONWIDE, selected = true, onClick = {})
+                    BottomSheetChip(text = NATIONWIDE, selected = true, onClick = null)
                 } else {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),

@@ -57,6 +57,7 @@ import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -216,7 +217,7 @@ private fun BookSearchField(
                     CircularProgressIndicator(
                         color = BookiiBookiiTheme.colors.uiMain,
                         strokeWidth = 2.dp,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(18.dp).a11yLabel(A11yLabels.LOADING),
                     )
                 }
             } else {
@@ -371,7 +372,9 @@ private fun ApplyMessageField(
                 style = BookiiBookiiTheme.typography.medium16,
                 color = BookiiBookiiTheme.colors.grey300,
                 textAlign = TextAlign.End,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .a11yText(A11yLabels.CHARACTER_COUNT_OF.format(value.length, APPLY_MSG_MAX)),
             )
         }
     }

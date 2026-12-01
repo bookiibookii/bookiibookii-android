@@ -38,6 +38,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookiibookii.bookiibookii.data.model.group.GroupItem
 import com.bookiibookii.bookiibookii.group.model.GroupSearchUiState
 import com.bookiibookii.bookiibookii.group.vm.GroupSearchViewModel
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.FilterChip
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -159,7 +161,7 @@ fun GroupSearchScreen(
         ) {
             when {
                 uiState.loading && uiState.items.isEmpty() -> {
-                    CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain)
+                    CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain)
                 }
 
                 uiState.error != null && uiState.items.isEmpty() -> {
@@ -233,7 +235,7 @@ fun GroupSearchScreen(
                                 ) {
                                     CircularProgressIndicator(
                                         color = BookiiBookiiTheme.colors.uiMain,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(24.dp).a11yLabel(A11yLabels.LOADING),
                                     )
                                 }
                             }

@@ -37,6 +37,7 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.ComRetryBus
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.group.GroupAppItem
 import com.bookiibookii.bookiibookii.error.ErrorActivity
@@ -132,7 +133,7 @@ fun GroupJoinRequestScreen(
         ) {
             when {
                 uiState.loading && uiState.items.isEmpty() -> {
-                    CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain)
+                    CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain)
                 }
 
                 uiState.error != null && uiState.items.isEmpty() -> {
@@ -244,6 +245,7 @@ private fun JoinRequestCard(
             bookImage = item.bookImage,
         )
         JoinRequestActions(
+            applicantName = applicantName,
             onAccept = { applyId?.let { onAccept(it, applicantName) } },
             onReject = { applyId?.let { onReject(it, applicantName) } },
         )
@@ -338,6 +340,7 @@ private fun JoinRequestBookRow(
 // 액션 버튼 (거절/수락) — PATCH 연결은 후속
 @Composable
 private fun JoinRequestActions(
+    applicantName: String,
     onAccept: () -> Unit,
     onReject: () -> Unit,
 ) {
@@ -349,13 +352,14 @@ private fun JoinRequestActions(
             text = "거절",
             style = BottomSheetBtnStyle.White,
             onClick = onReject,
-            modifier = Modifier.weight(1f),
+            // 카드마다 같은 버튼이 있어 누구의 요청인지 넣어 읽는다
+            modifier = Modifier.weight(1f).a11yLabel(A11yLabels.REJECT_REQUEST_OF.format(applicantName)),
         )
         BottomSheetTwoBtnShort(
             text = "수락",
             style = BottomSheetBtnStyle.Orange,
             onClick = onAccept,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).a11yLabel(A11yLabels.ACCEPT_REQUEST_OF.format(applicantName)),
         )
     }
 }

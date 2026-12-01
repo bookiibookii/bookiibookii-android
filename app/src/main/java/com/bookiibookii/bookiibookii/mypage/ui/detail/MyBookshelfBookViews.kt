@@ -44,7 +44,8 @@ import kotlin.math.roundToInt
 internal fun BookGridView(
     books: List<CompletedBook>,
     representativeTitles: Set<String>,
-    onBookClick: (CompletedBook) -> Unit = {},
+    // null 이면 책을 눌러도 아무 일이 없으니 클릭 자체를 두지 않는다(남의 책장)
+    onBookClick: ((CompletedBook) -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -53,7 +54,7 @@ internal fun BookGridView(
         books.chunked(3).forEach { rowItems ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 rowItems.forEach { book ->
-                    BookGridItem(book = book, isRepresentative = book.title in representativeTitles, modifier = Modifier.weight(1f), onClick = { onBookClick(book) })
+                    BookGridItem(book = book, isRepresentative = book.title in representativeTitles, modifier = Modifier.weight(1f), onClick = onBookClick?.let { click -> { click(book) } })
                 }
                 repeat(3 - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
@@ -66,9 +67,16 @@ private fun BookGridItem(
     book: CompletedBook,
     isRepresentative: Boolean,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {},
+    onClick: (() -> Unit)? = null,
 ) {
-    Column(modifier = modifier.clickable(role = Role.Button) { onClick() }) {
+    Column(
+        modifier = if (onClick != null) {
+            modifier.clickable(role = Role.Button) { onClick() }
+        } else {
+            // 누를 수 없을 때도 표지 · 제목 · 별점을 한 덩어리로 읽는다
+            modifier.semantics(mergeDescendants = true) { }
+        },
+    ) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(119f / 170f)) {
             if (book.image != null) {
                 AsyncImage(model = book.image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)))

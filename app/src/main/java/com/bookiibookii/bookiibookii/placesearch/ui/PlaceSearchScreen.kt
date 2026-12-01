@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.data.model.location.PlaceSearchResult
 import com.bookiibookii.bookiibookii.group.ui.search.SearchInputField
@@ -121,7 +122,7 @@ private fun PlaceSearchContent(
         ) {
             when {
                 uiState.loading && uiState.results.isEmpty() -> {
-                    CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain)
+                    CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain)
                 }
 
                 uiState.error != null && uiState.results.isEmpty() -> {
@@ -198,7 +199,7 @@ private fun PlaceSearchContent(
                                 ) {
                                     CircularProgressIndicator(
                                         color = BookiiBookiiTheme.colors.uiMain,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(24.dp).a11yLabel(A11yLabels.LOADING),
                                     )
                                 }
                             }

@@ -216,7 +216,7 @@ internal fun ProfileImageSection(
             ) {
                 CircularProgressIndicator(
                     color = colors.white,
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier.size(36.dp).a11yLabel(A11yLabels.LOADING),
                     strokeWidth = 3.dp
                 )
             }

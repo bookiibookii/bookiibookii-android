@@ -22,14 +22,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -168,10 +167,11 @@ fun FooterButton(
             .background(containerColor)
             .then(
                 if (!enabled && onDisabledClick != null) {
-                    // 눌리는 효과 없이 탭만 받고, 접근성에는 비활성으로 알린다
+                    // 눌리는 효과 없이 탭만 받는다. disabled() 를 주면 스크린리더가 누르기 자체를 막아 안내가 안 나오므로
+                    // 노드는 누를 수 있게 두고 상태 문구로 비활성임을 알린다
                     Modifier
                         .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onDisabledClick)
-                        .semantics { disabled() }
+                        .a11yState(A11yLabels.DISABLED)
                 } else {
                     Modifier.clickable(enabled = enabled, role = Role.Button, onClick = debouncedClick)
                 },
