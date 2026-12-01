@@ -107,6 +107,8 @@ object A11yLabels {
     const val PARTNER_GOOD = "좋았어요"
     const val PARTNER_BAD = "별로였어요"
     const val RATING = "별점"
+    // 별점 입력의 각 별(테스트 트리용 위치 이름). 같은 별을 누를 때마다 값이 바뀌어 값이 아니라 위치로 부른다
+    const val RATE_STAR_OF = "%d번째 별"
     const val PRIVATE_COMMENT = "비공개 댓글"
     const val PUSH_NOTIFICATION = "푸시 알림"
     const val PICKER_YEAR = "연도"

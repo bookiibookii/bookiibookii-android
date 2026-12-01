@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -46,6 +48,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -54,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
-import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
@@ -120,6 +123,8 @@ fun ReviewEditRoute(
     )
 }
 
+// 별점 별에 테스트용 식별자(testTagsAsResourceId)를 노출하려고 쓴다
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ReviewEditScreen(
     groupName: String = "",
@@ -228,10 +233,12 @@ fun ReviewEditScreen(
                         )
 
                         val currentRating = ratings[index]
-                        // 별 다섯 개를 0.5 단위로 조절하는 요소 하나로 읽게 한다. 별 하나하나는 트리에서 뺀다(터치는 그대로)
+                        // 별 다섯 개를 0.5 단위로 조절하는 요소 하나로 읽게 한다.
+                        // 별 하나하나는 스크린리더에는 안 읽히고, 테스트 도구가 누를 수 있게 식별자(resource-id)만 둔다
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                             modifier = Modifier.semantics(mergeDescendants = true) {
+                                testTagsAsResourceId = true
                                 contentDescription = A11yLabels.RATING
                                 stateDescription = A11yLabels.RATING_OF.format(formatRatingForA11y(currentRating))
                                 progressBarRangeInfo = ProgressBarRangeInfo(currentRating.toFloat(), 0f..5f, steps = 9)
@@ -246,7 +253,10 @@ fun ReviewEditScreen(
                                 val isFull = i.toDouble() <= rating
                                 val isHalf = (i - 0.5) == rating
                                 Box(
-                                    modifier = Modifier.size(40.dp).a11yHidden().clickable {
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clearAndSetSemantics { testTag = A11yLabels.RATE_STAR_OF.format(i) }
+                                        .clickable {
                                         ratings[index] = if (rating == (i - 0.5)) i.toDouble() else i - 0.5
                                     },
                                     contentAlignment = Alignment.Center,

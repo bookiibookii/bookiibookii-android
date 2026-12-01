@@ -22,15 +22,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -43,7 +47,6 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.tracker.vm.TrackerBookReviewViewModel
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
-import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookCover
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
@@ -157,6 +160,8 @@ fun TrackerBookReviewScreen(
     }
 }
 
+// 별점 별에 테스트용 식별자(testTagsAsResourceId)를 노출하려고 쓴다
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun TrackerBookReviewCard(
     bookTitle: String,
@@ -198,8 +203,10 @@ private fun TrackerBookReviewCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 8.dp)
-                // 별 5개를 0.5 단위 값 조절 요소 하나로 읽고 조절한다(별 하나하나는 트리에서 뺌)
+                // 별 5개를 0.5 단위 값 조절 요소 하나로 읽고 조절한다.
+                // 별 하나하나는 스크린리더에는 안 읽히고, 테스트 도구가 누를 수 있게 식별자(resource-id)만 둔다
                 .semantics(mergeDescendants = true) {
+                    testTagsAsResourceId = true
                     contentDescription = A11yLabels.RATING
                     stateDescription = A11yLabels.RATING_OF.format(ratingText(rating))
                     progressBarRangeInfo = ProgressBarRangeInfo(rating / 2f, 0f..5f, steps = 9)
@@ -213,6 +220,7 @@ private fun TrackerBookReviewCard(
         ) {
             repeat(5) { i ->
                 StarItem(
+                    position = i + 1,
                     state = starStateFor(rating, i),
                     onClick = { onRatingChange(nextScoreAfterClick(rating, i)) },
                 )
@@ -253,13 +261,14 @@ private fun TrackerBookReviewCard(
 
 @Composable
 private fun StarItem(
+    position: Int,
     state: StarState,
     onClick: () -> Unit,
 ) {
     Box(
         modifier = Modifier
             .size(40.dp)
-            .a11yHidden()
+            .clearAndSetSemantics { testTag = A11yLabels.RATE_STAR_OF.format(position) }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
