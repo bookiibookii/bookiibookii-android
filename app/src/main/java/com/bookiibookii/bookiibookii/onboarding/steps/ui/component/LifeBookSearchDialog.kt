@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
@@ -48,6 +49,9 @@ import com.bookiibookii.bookiibookii.data.model.group.BookItem
 import com.bookiibookii.bookiibookii.onboarding.steps.model.BookSearchState
 import com.bookiibookii.bookiibookii.common.BOOK_SEARCH_NO_RESULT
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 @Composable
@@ -107,19 +111,20 @@ private fun LifeBookSearchDialogContent(
             Text(
                 text = "나의 인생 책",
                 style = typography.semibold20,
-                color = colors.grey900
+                color = colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             Box(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(colors.grey100)
-                    .clickable(onClick = onDismiss),
+                    .clickable(role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = "닫기",
+                    contentDescription = A11yLabels.CLOSE,
                     tint = colors.grey700,
                     modifier = Modifier.size(16.dp)
                 )
@@ -134,7 +139,7 @@ private fun LifeBookSearchDialogContent(
         )
 
         if (submitting) {
-            CircularProgressIndicator(modifier = Modifier.size(24.dp), color = colors.uiMain)
+            CircularProgressIndicator(modifier = Modifier.size(24.dp).a11yLabel(A11yLabels.LOADING), color = colors.uiMain)
             Text("등록 중…", style = typography.regular16)
         }
         if (submitError != null) {
@@ -149,7 +154,7 @@ private fun LifeBookSearchDialogContent(
                 ) {
                     CircularProgressIndicator(
                         color = colors.uiMain,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(32.dp).a11yLabel(A11yLabels.LOADING)
                     )
                 }
             }
@@ -228,11 +233,11 @@ private fun SearchInputField(
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_search),
-            contentDescription = "검색",
+            contentDescription = A11yLabels.SEARCH,
             tint = colors.grey500,
             modifier = Modifier
                 .size(24.dp)
-                .clickable {
+                .clickable(role = Role.Button) {
                     focusManager.clearFocus()
                     onSearch()
                 }
@@ -243,7 +248,9 @@ private fun SearchInputField(
                 query = new
                 onQueryChange(new)
             },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .a11yLabel(A11yLabels.BOOK_SEARCH_INPUT),
             textStyle = typography.regular16.copy(color = colors.grey900),
             cursorBrush = SolidColor(colors.uiMain),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -266,11 +273,11 @@ private fun SearchInputField(
         if (query.isNotEmpty()) {
             Icon(
                 painter = painterResource(R.drawable.ic_x),
-                contentDescription = "지우기",
+                contentDescription = A11yLabels.CLEAR_SEARCH,
                 tint = colors.grey500,
                 modifier = Modifier
                     .size(16.dp)
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         query = ""
                         onQueryChange("")
                     }
@@ -290,13 +297,13 @@ private fun BookResultItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top
     ) {
         AsyncImage(
             model = book.image,
-            contentDescription = book.title,
+            contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .size(width = 64.dp, height = 95.dp)

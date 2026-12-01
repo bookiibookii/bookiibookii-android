@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -31,21 +32,38 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
+import kotlin.math.roundToInt
 
 private val reviewInputBg = Color(0xFFF4F3F1)
 
@@ -105,6 +123,8 @@ fun ReviewEditRoute(
     )
 }
 
+// 별점 별에 테스트용 식별자(testTagsAsResourceId)를 노출하려고 쓴다
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ReviewEditScreen(
     groupName: String = "",
@@ -151,7 +171,7 @@ fun ReviewEditScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     BookiiBackButton(onClick = onBackClick)
-                    Text(text = "후기 수정", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900)
+                    Text(text = "후기 수정", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHeading())
                     Spacer(modifier = Modifier.size(40.dp))
                 }
                 HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 1.dp)
@@ -197,7 +217,7 @@ fun ReviewEditScreen(
                             if (!book.coverUrl.isNullOrBlank()) {
                                 coil.compose.AsyncImage(
                                     model = book.coverUrl,
-                                    contentDescription = book.title,
+                                    contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
@@ -212,13 +232,31 @@ fun ReviewEditScreen(
                             style = BookiiBookiiTheme.typography.medium16,
                         )
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val currentRating = ratings[index]
+                        // 별 다섯 개를 0.5 단위로 조절하는 요소 하나로 읽게 한다.
+                        // 별 하나하나는 스크린리더에는 안 읽히고, 테스트 도구가 누를 수 있게 식별자(resource-id)만 둔다
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.semantics(mergeDescendants = true) {
+                                testTagsAsResourceId = true
+                                contentDescription = A11yLabels.RATING
+                                stateDescription = A11yLabels.RATING_OF.format(formatRatingForA11y(currentRating))
+                                progressBarRangeInfo = ProgressBarRangeInfo(currentRating.toFloat(), 0f..5f, steps = 9)
+                                setProgress { v ->
+                                    ratings[index] = ((v * 2).roundToInt() / 2.0).coerceIn(0.5, 5.0)
+                                    true
+                                }
+                            },
+                        ) {
                             for (i in 1..5) {
                                 val rating = ratings[index]
                                 val isFull = i.toDouble() <= rating
                                 val isHalf = (i - 0.5) == rating
                                 Box(
-                                    modifier = Modifier.size(40.dp).clickable {
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clearAndSetSemantics { testTag = A11yLabels.RATE_STAR_OF.format(i) }
+                                        .clickable {
                                         ratings[index] = if (rating == (i - 0.5)) i.toDouble() else i - 0.5
                                     },
                                     contentAlignment = Alignment.Center,
@@ -241,6 +279,7 @@ fun ReviewEditScreen(
                             textStyle = BookiiBookiiTheme.typography.regular16.copy(color = BookiiBookiiTheme.colors.grey900),
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .a11yLabel(A11yLabels.REVIEW_INPUT)
                                 .defaultMinSize(minHeight = 160.dp)
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(reviewInputBg)
@@ -305,6 +344,7 @@ fun ReviewEditScreen(
                         textStyle = BookiiBookiiTheme.typography.regular16.copy(color = BookiiBookiiTheme.colors.grey900),
                         modifier = Modifier
                             .fillMaxWidth()
+                            .a11yLabel(A11yLabels.PARTNER_REVIEW_INPUT)
                             .defaultMinSize(minHeight = 120.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(reviewInputBg)
@@ -332,9 +372,12 @@ fun ReviewEditScreen(
                 .clip(RoundedCornerShape(20.dp))
                 .background(if (isModified) BookiiBookiiTheme.colors.grey900 else BookiiBookiiTheme.colors.grey200)
                 .then(
-                    if (isModified) Modifier.clickable {
+                    if (isModified) Modifier.clickable(role = Role.Button) {
                         onSubmit(ratings.toList(), bookComments.toList(), isPartnerGood, partnerComment)
-                    } else Modifier
+                    } else Modifier.semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        disabled()
+                    }
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -366,7 +409,7 @@ private fun EvaluationButton(
             .clip(RoundedCornerShape(20.dp))
             .background(bgColor)
             .border(1.dp, borderColor, RoundedCornerShape(20.dp))
-            .clickable { onClick() },
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Row(

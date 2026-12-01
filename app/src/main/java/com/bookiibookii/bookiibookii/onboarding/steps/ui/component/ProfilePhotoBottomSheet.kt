@@ -29,9 +29,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,7 +98,8 @@ private fun ProfilePhotoBottomSheetContent(
                 color = colors.grey900,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp, bottom = 16.dp),
+                    .padding(top = 8.dp, bottom = 16.dp)
+                    .a11yHeading(),
             )
             HorizontalDivider(thickness = 1.dp, color = colors.grey100)
 
@@ -105,6 +108,7 @@ private fun ProfilePhotoBottomSheetContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(
+                        role = Role.Button,
                         onClick = onCamera,
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
@@ -128,6 +132,7 @@ private fun ProfilePhotoBottomSheetContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(
+                        role = Role.Button,
                         onClick = onGallery,
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
@@ -151,6 +156,7 @@ private fun ProfilePhotoBottomSheetContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(
+                        role = Role.Button,
                         onClick = onDefaultImage,
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
@@ -180,6 +186,7 @@ private fun ProfilePhotoBottomSheetContent(
                 .border(1.dp, colors.grey200, RoundedCornerShape(20.dp))
                 .background(colors.white)
                 .clickable(
+                    role = Role.Button,
                     onClick = onDismiss,
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },

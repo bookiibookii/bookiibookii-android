@@ -27,9 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.notification.model.KeywordUiModel
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -102,7 +108,8 @@ private fun KeywordSettingHeader(onBackClick: () -> Unit) {
                 color = BookiiBookiiTheme.colors.grey900,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(horizontal = 48.dp),
+                    .padding(horizontal = 48.dp)
+                    .a11yHeading(),
             )
         }
         Box(
@@ -133,7 +140,8 @@ private fun KeywordInputSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 12.dp)
+                .a11yText(A11yLabels.KEYWORD_COUNT_OF.format(count, maxCount)),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
@@ -178,7 +186,9 @@ private fun KeywordInputField(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .a11yLabel(A11yLabels.KEYWORD_INPUT),
             textStyle = BookiiBookiiTheme.typography.regular16.copy(
                 color = BookiiBookiiTheme.colors.grey900,
             ),
@@ -200,12 +210,12 @@ private fun KeywordInputField(
                 .size(32.dp)
                 .clip(CircleShape)
                 .background(BookiiBookiiTheme.colors.grey100)
-                .clickable(onClick = onAddKeyword),
+                .clickable(role = Role.Button, onClick = onAddKeyword),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
-                contentDescription = "키워드 추가",
+                contentDescription = A11yLabels.ADD_KEYWORD,
                 tint = BookiiBookiiTheme.colors.grey500,
                 modifier = Modifier.size(24.dp),
             )
@@ -235,11 +245,11 @@ private fun KeywordCard(
         )
         Icon(
             painter = painterResource(R.drawable.ic_trash),
-            contentDescription = "키워드 삭제",
+            contentDescription = A11yLabels.DELETE_OF.format(item.keyword),
             tint = BookiiBookiiTheme.colors.grey500,
             modifier = Modifier
                 .size(20.dp)
-                .clickable(onClick = onDelete),
+                .clickable(role = Role.Button, onClick = onDelete),
         )
     }
 }

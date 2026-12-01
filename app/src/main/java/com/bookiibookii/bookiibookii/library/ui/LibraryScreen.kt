@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.HorizontalDivider
@@ -24,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +44,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.common.stripBookSubtitle
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -220,7 +228,7 @@ private fun LibraryFooter() {
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .padding(top = 40.dp)
-                .clickable {
+                .clickable(role = Role.Button) {
                     context.startActivity(
                         android.content.Intent(
                             android.content.Intent.ACTION_VIEW,
@@ -240,7 +248,7 @@ private fun LibrarySectionTitle(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = BookiiBookiiTheme.typography.semibold20,
         color = BookiiBookiiTheme.colors.grey900,
-        modifier = modifier.padding(horizontal = 16.dp).padding(vertical = 16.dp),
+        modifier = modifier.padding(horizontal = 16.dp).padding(vertical = 16.dp).a11yHeading(),
     )
 }
 
@@ -265,7 +273,7 @@ private fun LibraryHeader(
             IconButton(onClick = onProfileClick, modifier = Modifier.size(40.dp)) {
                 Icon(
                     painter = painterResource(R.drawable.ic_person2),
-                    contentDescription = "프로필",
+                    contentDescription = A11yLabels.PROFILE,
                     tint = Color.Unspecified,
                     modifier = Modifier.size(24.dp),
                 )
@@ -274,11 +282,12 @@ private fun LibraryHeader(
                 text = "서재",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             IconButton(onClick = onBookmarkClick, modifier = Modifier.size(40.dp)) {
                 Icon(
                     painter = painterResource(R.drawable.ic_bookmark),
-                    contentDescription = "북마크",
+                    contentDescription = A11yLabels.BOOKMARK_LIST,
                     tint = BookiiBookiiTheme.colors.grey900,
                     modifier = Modifier.size(32.dp),
                 )
@@ -316,7 +325,7 @@ private fun LibrarySearchBar(
                 value = query,
                 onValueChange = onQueryChange,
                 textStyle = BookiiBookiiTheme.typography.medium16.copy(color = BookiiBookiiTheme.colors.grey900),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).a11yLabel(A11yLabels.BOOK_SEARCH_INPUT),
                 decorationBox = { inner ->
                     if (query.isEmpty()) {
                         Text(
@@ -365,16 +374,23 @@ private fun LibraryFilterBar(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.clickable { onViewToggle() },
+            modifier = Modifier
+                .clickable(role = Role.Button) { onViewToggle() }
+                .a11yLabel(if (viewType == LibraryViewType.GRID) A11yLabels.VIEW_AS_LIST else A11yLabels.VIEW_AS_ALBUM),
         ) {
             Icon(
                 painter = painterResource(if (viewType == LibraryViewType.GRID) R.drawable.ic_album else R.drawable.ic_line),
-                contentDescription = "뷰 전환",
+                contentDescription = null,
                 tint = BookiiBookiiTheme.colors.grey900,
                 modifier = Modifier.size(24.dp),
             )
-            Text(text = "$bookCount", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
-            Text(text = "권", style = BookiiBookiiTheme.typography.regular16, color = BookiiBookiiTheme.colors.grey900)
+            Text(
+                text = "$bookCount",
+                style = BookiiBookiiTheme.typography.medium16,
+                color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yText(A11yLabels.BOOK_TOTAL_OF.format(bookCount)),
+            )
+            Text(text = "권", style = BookiiBookiiTheme.typography.regular16, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHidden())
         }
 
         Row(
@@ -392,13 +408,18 @@ private fun LibraryFilterBar(
                     text = label,
                     style = if (sortType == type) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14,
                     color = if (sortType == type) BookiiBookiiTheme.colors.uiMain else BookiiBookiiTheme.colors.grey500,
-                    modifier = Modifier.clickable { onSortChange(type) },
+                    modifier = Modifier.selectable(
+                        selected = sortType == type,
+                        role = Role.RadioButton,
+                        onClick = { onSortChange(type) },
+                    ),
                 )
                 if (index < sortOptions.size - 1) {
                     Text(
                         text = "|",
                         style = BookiiBookiiTheme.typography.regular14,
                         color = BookiiBookiiTheme.colors.grey500,
+                        modifier = Modifier.a11yHidden(),
                     )
                 }
             }
@@ -425,7 +446,14 @@ private fun LazyListScope.libraryBookRows(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 row.forEach { book ->
-                    LibraryBookGridItem(book = book, modifier = Modifier.weight(1f).clickable { onBookClick(book) })
+                    LibraryBookGridItem(
+                        book = book,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(role = Role.Button) { onBookClick(book) }
+                            // 카드가 화면 끝에 걸려 글자가 안 보여도 이름이 남게 카드 자체에 라벨을 둔다
+                            .a11yLabel(A11yLabels.BOOK_DETAIL_OF.format(book.title.stripBookSubtitle())),
+                    )
                 }
                 repeat(3 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
@@ -473,7 +501,7 @@ private fun LibraryEmptyStateBox(
                     .height(48.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(BookiiBookiiTheme.colors.uiMain)
-                    .clickable { onButtonClick() },
+                    .clickable(role = Role.Button) { onButtonClick() },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

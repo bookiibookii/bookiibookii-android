@@ -1,7 +1,6 @@
 package com.bookiibookii.bookiibookii.group.ui.search
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -34,9 +34,11 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetBtnStyle
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetChip
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetTwoBtnShort
@@ -198,6 +200,7 @@ fun RegionBottomSheet(
                     text = "지역",
                     style = BookiiBookiiTheme.typography.semibold20,
                     color = BookiiBookiiTheme.colors.grey900,
+                    modifier = Modifier.a11yHeading(),
                 )
                 Text(
                     text = headSummary(selectedRegion, currentCity, selectedDistricts),
@@ -244,7 +247,7 @@ fun RegionBottomSheet(
                     .verticalScroll(rememberScrollState()),
             ) {
                 if (currentCity == null) {
-                    BottomSheetChip(text = NATIONWIDE, selected = true, onClick = {})
+                    BottomSheetChip(text = NATIONWIDE, selected = true, onClick = null)
                 } else {
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -259,6 +262,7 @@ fun RegionBottomSheet(
                                 onClick = {
                                     selectedDistricts = toggleDistrict(selectedDistricts, district)
                                 },
+                                role = Role.Checkbox,
                             )
                         }
                     }
@@ -303,7 +307,7 @@ private fun RegionItem(
     }
     Box(
         modifier = modifier
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .drawBehind {
                 val x = size.width
                 drawLine(

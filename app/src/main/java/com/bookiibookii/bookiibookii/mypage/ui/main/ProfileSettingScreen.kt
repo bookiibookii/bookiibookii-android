@@ -29,6 +29,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -56,6 +58,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -72,8 +81,14 @@ import com.bookiibookii.bookiibookii.data.model.mypage.MypageReqDTO
 import com.bookiibookii.bookiibookii.data.model.mypage.UserProfileResDTO
 import com.bookiibookii.bookiibookii.onboarding.steps.model.NicknameCheckState
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.ProfilePhotoBottomSheet
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.common.copyUriToCacheFile
 import java.util.Calendar
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -287,7 +302,7 @@ fun ProfileSettingScreen(
                     text = "내 프로필",
                     style = BookiiBookiiTheme.typography.medium20,
                     color = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).a11yHeading(),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.size(40.dp))
@@ -334,12 +349,12 @@ fun ProfileSettingScreen(
                             .align(Alignment.BottomEnd)
                             .clip(CircleShape)
                             .background(BookiiBookiiTheme.colors.grey600)
-                            .clickable { showPhotoSheet = true },
+                            .clickable(role = Role.Button) { showPhotoSheet = true },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_camera),
-                            contentDescription = "프로필 사진 변경",
+                            contentDescription = A11yLabels.CHANGE_PROFILE_PHOTO,
                             tint = BookiiBookiiTheme.colors.white,
                             modifier = Modifier.size(20.dp),
                         )
@@ -444,7 +459,7 @@ private fun NicknameFieldWithCheck(
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f).fillMaxHeight().a11yLabel(A11yLabels.NICKNAME_INPUT),
                 textStyle = TextStyle(
                     fontFamily = typography.regular16.fontFamily,
                     fontSize = 16.sp,
@@ -471,7 +486,7 @@ private fun NicknameFieldWithCheck(
                     .height(40.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (isCheckEnabled) colors.grey900 else colors.grey400)
-                    .clickable(enabled = isCheckEnabled, onClick = onCheckClick)
+                    .clickable(enabled = isCheckEnabled, role = Role.Button, onClick = onCheckClick)
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -492,6 +507,7 @@ private fun NicknameFieldWithCheck(
                 text = validationText,
                 style = typography.regular12,
                 color = validationColor,
+                modifier = Modifier.a11yPolite(),
             )
         }
     }
@@ -503,7 +519,7 @@ private fun GenderField(selectedIndex: Int?, onSelect: (Int) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(text = "성별", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
         Row(
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             options.forEachIndexed { index, label ->
@@ -519,7 +535,7 @@ private fun GenderField(selectedIndex: Int?, onSelect: (Int) -> Unit) {
                             if (isSelected) BookiiBookiiTheme.colors.uiMain150 else BookiiBookiiTheme.colors.grey300,
                             RoundedCornerShape(16.dp),
                         )
-                        .clickable { onSelect(index) },
+                        .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(index) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -559,7 +575,9 @@ private fun BirthDateField(value: String, onClick: () -> Unit) {
                 .clip(RoundedCornerShape(16.dp))
                 .background(BookiiBookiiTheme.colors.white)
                 .border(1.dp, BookiiBookiiTheme.colors.grey300, RoundedCornerShape(16.dp))
-                .clickable(onClick = onClick)
+                .clickable(role = Role.Button, onClick = onClick)
+                .a11yLabel(A11yLabels.SELECT_BIRTHDATE)
+                .a11yState(value.ifEmpty { null })
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -641,12 +659,12 @@ private fun DatePickerBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = "생년월일", style = BookiiBookiiTheme.typography.semibold20, color = BookiiBookiiTheme.colors.grey900)
+                Text(text = "생년월일", style = BookiiBookiiTheme.typography.semibold20, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHeading())
                 Text(
                     text = "완료",
                     style = BookiiBookiiTheme.typography.regular20,
                     color = BookiiBookiiTheme.colors.grey500,
-                    modifier = Modifier.clickable { onConfirm(selectedYear, selectedMonth, selectedDay) },
+                    modifier = Modifier.clickable(role = Role.Button) { onConfirm(selectedYear, selectedMonth, selectedDay) },
                 )
             }
 
@@ -655,9 +673,9 @@ private fun DatePickerBottomSheet(
                 modifier = Modifier.fillMaxWidth().height(itemHeightDp * 5),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                WheelPickerColumn(items = years.map { "${it}년" }, listState = yearState, itemHeight = itemHeightDp, modifier = Modifier.weight(1f), highlightShape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp))
-                WheelPickerColumn(items = months.map { "${it}월" }, listState = monthState, itemHeight = itemHeightDp, modifier = Modifier.weight(1f), highlightShape = RoundedCornerShape(0.dp))
-                WheelPickerColumn(items = days.map { "${it}일" }, listState = dayState, itemHeight = itemHeightDp, modifier = Modifier.weight(1f), highlightShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
+                WheelPickerColumn(items = years.map { "${it}년" }, label = A11yLabels.PICKER_YEAR, listState = yearState, itemHeight = itemHeightDp, modifier = Modifier.weight(1f), highlightShape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp))
+                WheelPickerColumn(items = months.map { "${it}월" }, label = A11yLabels.PICKER_MONTH, listState = monthState, itemHeight = itemHeightDp, modifier = Modifier.weight(1f), highlightShape = RoundedCornerShape(0.dp))
+                WheelPickerColumn(items = days.map { "${it}일" }, label = A11yLabels.PICKER_DAY, listState = dayState, itemHeight = itemHeightDp, modifier = Modifier.weight(1f), highlightShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -667,6 +685,7 @@ private fun DatePickerBottomSheet(
 @Composable
 private fun WheelPickerColumn(
     items: List<String>,
+    label: String,
     listState: LazyListState,
     itemHeight: Dp,
     modifier: Modifier = Modifier,
@@ -674,8 +693,29 @@ private fun WheelPickerColumn(
 ) {
     val snapBehavior = rememberSnapFlingBehavior(listState)
     val selectedIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
+    val scope = rememberCoroutineScope()
+    val lastIndex = items.lastIndex.coerceAtLeast(0)
+    val currentIndex = selectedIndex.coerceIn(0, lastIndex)
 
-    Box(modifier = modifier.height(itemHeight * 5)) {
+    // 스크롤 위치로만 고르는 휠이라, 접근성에서는 값 조절 요소 하나로 보이게 한다(터치는 그대로)
+    Box(
+        modifier = modifier
+            .height(itemHeight * 5)
+            .clearAndSetSemantics {
+                contentDescription = label
+                stateDescription = items.getOrElse(currentIndex) { "" }
+                progressBarRangeInfo = ProgressBarRangeInfo(
+                    current = currentIndex.toFloat(),
+                    range = 0f..lastIndex.toFloat(),
+                    steps = (lastIndex - 1).coerceAtLeast(0),
+                )
+                setProgress { v ->
+                    val target = v.roundToInt().coerceIn(0, lastIndex)
+                    scope.launch { listState.scrollToItem(target) }
+                    true
+                }
+            },
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()

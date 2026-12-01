@@ -2,7 +2,6 @@ package com.bookiibookii.bookiibookii.mypage.ui.detail
 
 import com.bookiibookii.bookiibookii.mypage.vm.FavoriteSubmitState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,10 @@ import com.bookiibookii.bookiibookii.data.model.mypage.FavoriteBook
 import com.bookiibookii.bookiibookii.data.model.mypage.RepresentativeBook
 import com.bookiibookii.bookiibookii.mypage.vm.SortOrder
 import com.bookiibookii.bookiibookii.onboarding.steps.model.BookSearchState
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -141,7 +146,12 @@ fun MyBookshelfScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(BookiiBookiiTheme.colors.uiBg)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .a11yHiddenIf(showBookBottomSheet && selectedBook != null)
+            .background(BookiiBookiiTheme.colors.uiBg),
+    ) {
         Column(modifier = Modifier.fillMaxWidth().background(BookiiBookiiTheme.colors.white)) {
             BookshelfTopBar(onBack = onBack)
         }
@@ -277,7 +287,7 @@ private fun BookshelfTopBar(onBack: () -> Unit) {
             Row(modifier = Modifier.width(88.dp), verticalAlignment = Alignment.CenterVertically) {
                 BookiiBackButton(onClick = onBack)
             }
-            Text(text = "나의 책장", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900, textAlign = TextAlign.Center)
+            Text(text = "나의 책장", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900, textAlign = TextAlign.Center, modifier = Modifier.a11yHeading())
             Spacer(modifier = Modifier.width(88.dp))
         }
         HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 1.dp)
@@ -299,7 +309,7 @@ private fun FilterBar(
         IconButton(onClick = onViewModeToggle, modifier = Modifier.size(24.dp)) {
             Icon(
                 painter = painterResource(if (viewMode == BookViewMode.GRID) R.drawable.ic_album else R.drawable.ic_line),
-                contentDescription = "뷰 모드 전환",
+                contentDescription = if (viewMode == BookViewMode.GRID) A11yLabels.VIEW_AS_LIST else A11yLabels.VIEW_AS_ALBUM,
                 tint = BookiiBookiiTheme.colors.grey900,
                 modifier = Modifier.size(24.dp),
             )
@@ -314,12 +324,12 @@ private fun FilterBar(
             SortOrder.TITLE to "제목순",
         )
         sortOptions.forEachIndexed { index, (order, label) ->
-            if (index > 0) Text(text = " | ", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey500)
+            if (index > 0) Text(text = " | ", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey500, modifier = Modifier.a11yHidden())
             Text(
                 text = label,
                 style = if (sortOrder == order) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14,
                 color = if (sortOrder == order) BookiiBookiiTheme.colors.uiMain else BookiiBookiiTheme.colors.grey500,
-                modifier = Modifier.clickable { onSortOrderChange(order) },
+                modifier = Modifier.selectable(selected = sortOrder == order, role = Role.RadioButton) { onSortOrderChange(order) },
             )
         }
     }

@@ -3,8 +3,13 @@
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import coil.compose.AsyncImage
 import com.bookiibookii.bookiibookii.common.DateUtils
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +24,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import androidx.compose.foundation.layout.width
@@ -101,6 +112,18 @@ internal val reactionIconByApiKey: Map<String, Int> = mapOf(
     "FEELYOU" to R.drawable.ic_empathy,
     "FUN"     to R.drawable.ic_fun,
 )
+
+internal val reactionLabelByApiKey: Map<String, String> = mapOf(
+    "LIKE"    to A11yLabels.REACTION_LIKE,
+    "SAD"     to A11yLabels.REACTION_SAD,
+    "ANGRY"   to A11yLabels.REACTION_ANGRY,
+    "FEELYOU" to A11yLabels.REACTION_EMPATHY,
+    "FUN"     to A11yLabels.REACTION_FUN,
+)
+
+// 4.0 은 "4", 4.5 는 "4.5" 로 읽게 한다
+internal fun formatRatingForA11y(rating: Double): String =
+    if (rating % 1.0 == 0.0) rating.toInt().toString() else rating.toString()
 
 data class LibraryDetailBook(
     val groupId: Int = 0,
@@ -235,6 +258,7 @@ fun LibraryDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color(0x66000000))
+                    .a11yHidden()
                     .clickable { showFabMenu = false },
             )
         }
@@ -242,6 +266,7 @@ fun LibraryDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .a11yHiddenIf(showFabMenu || showBookSheet)
                 .background(BookiiBookiiTheme.colors.uiBg),
         ) {
             DetailHeader(title = book?.title ?: "", onBackClick = onBackClick, onMenuClick = { showBookSheet = true })
@@ -311,6 +336,7 @@ fun LibraryDetailScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
+                .a11yHiddenIf(showBookSheet)
                 .navigationBarsPadding()
                 .padding(end = 20.dp, bottom = 20.dp),
             horizontalAlignment = Alignment.End,
@@ -353,6 +379,7 @@ fun LibraryDetailScreen(
                             Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                                 Text(
                                     text = "T",
+                                    modifier = Modifier.a11yHidden(),
                                     color = BookiiBookiiTheme.colors.white,
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
@@ -369,12 +396,12 @@ fun LibraryDetailScreen(
                     .size(56.dp)
                     .clip(CircleShape)
                     .background(BookiiBookiiTheme.colors.grey900)
-                    .clickable { showFabMenu = !showFabMenu },
+                    .clickable(role = Role.Button) { showFabMenu = !showFabMenu },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = if (showFabMenu) Icons.Default.Close else Icons.Default.Add,
-                    contentDescription = if (showFabMenu) "닫기" else "독서카드 추가",
+                    contentDescription = if (showFabMenu) A11yLabels.CLOSE else A11yLabels.ADD_READING_CARD,
                     tint = BookiiBookiiTheme.colors.white,
                     modifier = Modifier.size(28.dp),
                 )
@@ -443,19 +470,19 @@ private fun LibraryDeleteDialog(
                 text = "서재 삭제",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).a11yHeading(),
             )
             Box(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(BookiiBookiiTheme.colors.grey100)
-                    .clickable(onClick = onDismiss),
+                    .clickable(role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = "닫기",
+                    contentDescription = A11yLabels.CLOSE,
                     tint = BookiiBookiiTheme.colors.grey900,
                     modifier = Modifier.size(20.dp),
                 )
@@ -502,7 +529,7 @@ private fun FabMenuItem(
             .height(48.dp)
             .clip(RoundedCornerShape(50.dp))
             .background(BookiiBookiiTheme.colors.grey900)
-            .clickable { onClick() }
+            .clickable(role = Role.Button) { onClick() }
             .padding(start = 12.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -537,9 +564,10 @@ private fun DetailHeader(title: String, onBackClick: () -> Unit, onMenuClick: ()
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
                 maxLines = 1,
+                modifier = Modifier.a11yHeading(),
             )
             IconButton(onClick = onMenuClick, modifier = Modifier.size(40.dp)) {
-                Icon(painter = painterResource(R.drawable.ic_meetball), contentDescription = "메뉴", tint = BookiiBookiiTheme.colors.grey900, modifier = Modifier.size(32.dp))
+                Icon(painter = painterResource(R.drawable.ic_meetball), contentDescription = A11yLabels.MORE_MENU, tint = BookiiBookiiTheme.colors.grey900, modifier = Modifier.size(32.dp))
             }
         }
         HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 1.dp)
@@ -573,7 +601,7 @@ private fun BookInfoCard(book: LibraryDetailBook, modifier: Modifier = Modifier)
             if (!book.coverUrl.isNullOrBlank()) {
                 AsyncImage(
                     model = book.coverUrl,
-                    contentDescription = book.title,
+                    contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize(),
                 )
@@ -592,7 +620,11 @@ private fun BookInfoCard(book: LibraryDetailBook, modifier: Modifier = Modifier)
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (book.isDone) {
-                    Row {
+                    Row(
+                        modifier = Modifier.semantics(mergeDescendants = true) {
+                            contentDescription = A11yLabels.RATING_OF.format(formatRatingForA11y(book.rating))
+                        },
+                    ) {
                         for (i in 1..5) {
                             val filled = i.toDouble() <= book.rating; Icon(painter = painterResource(if (filled) R.drawable.ic_star_fill else R.drawable.ic_star), contentDescription = null, tint = if (filled) BookiiBookiiTheme.colors.uiMainSub else BookiiBookiiTheme.colors.grey300, modifier = Modifier.size(20.dp))
                         }
@@ -628,7 +660,7 @@ private fun FilterRow(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onMyCardsToggle() }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.toggleable(value = myCardsOnly, role = Role.Checkbox, onValueChange = { onMyCardsToggle() })) {
             Box(
                 modifier = Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(if (myCardsOnly) BookiiBookiiTheme.colors.uiMainSub else BookiiBookiiTheme.colors.grey200),
                 contentAlignment = Alignment.Center,
@@ -640,16 +672,24 @@ private fun FilterRow(
             Text(text = "내 독서카드만 보기", style = BookiiBookiiTheme.typography.medium14, color = BookiiBookiiTheme.colors.grey500)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = "최신순", style = if (sortByLatest) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14, color = if (sortByLatest) BookiiBookiiTheme.colors.grey800 else BookiiBookiiTheme.colors.grey500, modifier = Modifier.clickable { onSortChange(true) })
-            Text(text = "|", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey500)
-            Text(text = "페이지순", style = if (!sortByLatest) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14, color = if (!sortByLatest) BookiiBookiiTheme.colors.grey800 else BookiiBookiiTheme.colors.grey500, modifier = Modifier.clickable { onSortChange(false) })
+            Text(text = "최신순", style = if (sortByLatest) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14, color = if (sortByLatest) BookiiBookiiTheme.colors.grey800 else BookiiBookiiTheme.colors.grey500, modifier = Modifier.selectable(selected = sortByLatest, role = Role.RadioButton, onClick = { onSortChange(true) }))
+            Text(text = "|", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey500, modifier = Modifier.a11yHidden())
+            Text(text = "페이지순", style = if (!sortByLatest) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14, color = if (!sortByLatest) BookiiBookiiTheme.colors.grey800 else BookiiBookiiTheme.colors.grey500, modifier = Modifier.selectable(selected = !sortByLatest, role = Role.RadioButton, onClick = { onSortChange(false) }))
         }
     }
 }
 
 @Composable
 private fun ReadingCardItem(card: ReadingCard, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.height(275.dp).clip(RoundedCornerShape(20.dp)).background(BookiiBookiiTheme.colors.white).clickable { onClick() }) {
+    Column(
+        modifier = modifier
+            .height(275.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(BookiiBookiiTheme.colors.white)
+            .clickable(role = Role.Button) { onClick() }
+            .a11yLabel(A11yLabels.READING_CARD_OF.format(card.username))
+            .a11yState(if (card.isBookmarked) A11yLabels.BOOKMARKED else null),
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().height(147.dp).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -682,7 +722,7 @@ private fun ReadingCardItem(card: ReadingCard, onClick: () -> Unit, modifier: Mo
                             reactionIconByApiKey[apiKey]?.let { iconRes ->
                                 Icon(
                                     painter = painterResource(iconRes),
-                                    contentDescription = null,
+                                    contentDescription = reactionLabelByApiKey[apiKey],
                                     tint = Color.Unspecified,
                                     modifier = Modifier.size(13.dp),
                                 )
@@ -723,7 +763,8 @@ private fun ReadingCardItem(card: ReadingCard, onClick: () -> Unit, modifier: Mo
                     Icon(painter = painterResource(R.drawable.ic_quote), contentDescription = null, tint = BookiiBookiiTheme.colors.white, modifier = Modifier.size(16.dp))
                     val displayText = card.quotation.ifBlank { card.content }
                     if (displayText.isNotBlank()) {
-                        Text(text = "“$displayText”", style = TextStyle(fontFamily = MaruBuri, fontWeight = FontWeight.Bold, fontSize = 12.sp), color = BookiiBookiiTheme.colors.white, maxLines = 5, overflow = TextOverflow.Ellipsis)
+                        // 인용구가 비어 본문을 다시 보여 줄 때는 두 번 읽지 않게 숨긴다
+                        Text(text = "“$displayText”", style = TextStyle(fontFamily = MaruBuri, fontWeight = FontWeight.Bold, fontSize = 12.sp), color = BookiiBookiiTheme.colors.white, maxLines = 5, overflow = TextOverflow.Ellipsis, modifier = Modifier.a11yHiddenIf(card.quotation.isBlank()))
                     }
                 }
             }

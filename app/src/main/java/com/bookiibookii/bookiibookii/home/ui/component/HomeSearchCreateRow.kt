@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
@@ -53,7 +54,7 @@ internal fun HomeSearchCreateRow(
                 .clip(searchFieldShape)
                 .background(colors.white)
                 .border(1.dp, colors.grey200, searchFieldShape)
-                .clickable(onClick = onSearchClick)
+                .clickable(role = Role.Button, onClick = onSearchClick)
                 .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -73,7 +74,7 @@ internal fun HomeSearchCreateRow(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
-                    contentDescription = "검색",
+                    contentDescription = null,
                     tint = colors.white,
                     modifier = Modifier.size(24.dp),
                 )
@@ -85,7 +86,7 @@ internal fun HomeSearchCreateRow(
                 .height(56.dp)
                 .clip(BookiiBookiiTheme.shape.round50)
                 .background(colors.uiMain)
-                .clickable(onClick = onCreateGroupClick)
+                .clickable(role = Role.Button, onClick = onCreateGroupClick)
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {

@@ -30,4 +30,6 @@ data class TrackerProfileItem(
     val totalPages: Int = 0,
     // 진행률 텍스트를 "%" 대신 다른 라벨로 표시할 때 사용(예: "교환 준비 완료")
     val progressLabelOverride: String? = null,
+    // 이 칸의 읽는 사람이 나인지. 접근성 라벨에서 이름 대신 "나" 로 읽는다
+    val isMe: Boolean = false,
 )

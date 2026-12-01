@@ -24,6 +24,7 @@ import com.bookiibookii.bookiibookii.data.model.group.HomeSectionItem
 import com.bookiibookii.bookiibookii.home.ui.component.BookThumbnail
 import com.bookiibookii.bookiibookii.home.ui.component.RecommendBookRow
 import com.bookiibookii.bookiibookii.home.ui.component.RecommendGroupRow
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -228,6 +229,7 @@ private fun HomeSectionHeader(
             text = title,
             style = typography.regular20,
             color = colors.grey900,
+            modifier = Modifier.a11yHeading(),
         )
         Text(
             text = subtitle,

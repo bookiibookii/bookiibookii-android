@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -48,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextRange
@@ -66,6 +69,12 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.DateUtils
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.group.CommentItem
 import com.bookiibookii.bookiibookii.data.model.group.CommentWriter
@@ -89,6 +98,8 @@ import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 fun GroupCommentBottomSheetRoute(
     expanded: Boolean = false,
     onExpand: () -> Unit = {},
+    // 접근성 동작 "접기" 용. 화면에서는 드래그로 접는다
+    onCollapse: () -> Unit = {},
     viewModel: GroupCommentViewModel = viewModel(),
     modifier: Modifier = Modifier,
 ) {
@@ -119,6 +130,7 @@ fun GroupCommentBottomSheetRoute(
         currentUserId = currentUserId,
         expanded = expanded,
         onInputClick = onExpand,
+        onCollapse = onCollapse,
         onStartReply = viewModel::startReply,
         onDelete = viewModel::delete,
         onDraftChange = viewModel::onDraftChange,
@@ -144,6 +156,7 @@ fun GroupCommentBottomSheetContent(
     onToggleSecret: () -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
+    onCollapse: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val density = LocalDensity.current
@@ -176,7 +189,12 @@ fun GroupCommentBottomSheetContent(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 DragHandle()
-                CommentSheetHeader(count = uiState.totalCount)
+                CommentSheetHeader(
+                    count = uiState.totalCount,
+                    expanded = expanded,
+                    onExpand = onInputClick,
+                    onCollapse = onCollapse,
+                )
             }
             if (expanded) {
                 LazyColumn(
@@ -237,11 +255,28 @@ private fun DragHandle() {
 }
 
 // "댓글 N" 헤더 — count == 0이면 grey500, 양수면 main 컬러
+// 시트 펼치기/접기는 드래그 전용이라 헤더에 접근성 동작으로도 단다
 @Composable
-private fun CommentSheetHeader(count: Int) {
+private fun CommentSheetHeader(
+    count: Int,
+    expanded: Boolean,
+    onExpand: () -> Unit,
+    onCollapse: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .a11yLabel(A11yLabels.COUNT_OF.format("댓글", count))
+            .a11yHeading()
+            .a11yState(if (expanded) A11yLabels.EXPANDED else A11yLabels.COLLAPSED)
+            .then(
+                if (expanded) {
+                    Modifier.a11yActions(A11yLabels.COLLAPSE to onCollapse)
+                } else {
+                    Modifier.a11yActions(A11yLabels.EXPAND to onExpand)
+                },
+            )
             .padding(bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -327,6 +362,9 @@ private fun CommentItemRow(
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
+                    role = Role.Button,
+                    onClickLabel = A11yLabels.REPLY,
+                    onLongClickLabel = if (isMine) A11yLabels.DELETE else null,
                     onClick = onTap,
                     // 본인 댓글에만 long-press 허용. 타인은 null이라 무반응
                     onLongClick = if (isMine) ({ showPopover = true }) else null,
@@ -339,6 +377,7 @@ private fun CommentItemRow(
                 modifier = Modifier.size(profileSize),
                 imageUrl = comment.writer.profileImage,
                 onClick = { onProfileClick(comment.writer.name) },
+                contentDescription = A11yLabels.USER_PROFILE_OF.format(comment.writer.name),
             )
             CommentMetaAndBody(
                 nickname = comment.writer.name,
@@ -411,7 +450,7 @@ private fun CommentMetaAndBody(
                 if (secret) {
                     Icon(
                         painter = painterResource(R.drawable.ic_lock),
-                        contentDescription = "비공개",
+                        contentDescription = A11yLabels.PRIVATE_COMMENT,
                         tint = BookiiBookiiTheme.colors.grey500,
                         modifier = Modifier.size(16.dp),
                     )
@@ -491,6 +530,8 @@ private fun CommentInputField(
     Box(modifier = modifier) {
         Row(
             modifier = Modifier
+                // 접힌 동안엔 눌러도 반응이 없어 읽지 않는다. 위의 덮개가 "댓글 쓰기" 로 읽힌다
+                .a11yHiddenIf(!expanded)
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(RoundedCornerShape(20.dp))
@@ -514,7 +555,8 @@ private fun CommentInputField(
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    .a11yLabel(A11yLabels.COMMENT_INPUT),
                 visualTransformation = transformation,
                 textStyle = BookiiBookiiTheme.typography.regular16.copy(
                     color = BookiiBookiiTheme.colors.grey900,
@@ -544,7 +586,8 @@ private fun CommentInputField(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .clickable(onClick = onInputClick),
+                    .clickable(role = Role.Button, onClick = onInputClick)
+                    .a11yLabel(A11yLabels.WRITE_COMMENT),
             )
         }
     }
@@ -560,12 +603,12 @@ private fun LockChip(active: Boolean, onClick: () -> Unit) {
             .size(40.dp)
             .clip(BookiiBookiiTheme.shape.round16)
             .background(bg)
-            .clickable(onClick = onClick),
+            .toggleable(value = active, role = Role.Switch, onValueChange = { onClick() }),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_lock),
-            contentDescription = "비공개 토글",
+            contentDescription = A11yLabels.PRIVATE_COMMENT,
             tint = tint,
             modifier = Modifier.size(24.dp),
         )
@@ -581,12 +624,12 @@ private fun UploadChip(enabled: Boolean, onClick: () -> Unit) {
             .size(40.dp)
             .clip(BookiiBookiiTheme.shape.round50)
             .background(bg)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_up),
-            contentDescription = "등록",
+            contentDescription = A11yLabels.SEND,
             tint = BookiiBookiiTheme.colors.white,
             modifier = Modifier.size(24.dp),
         )

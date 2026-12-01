@@ -43,14 +43,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 // ─── 공통 래퍼 ───────────────────────────────────────────────────────────────
 
 @Composable
 private fun PreviewCardWrapper(content: @Composable () -> Unit) {
+    // 앱 화면 모형이라 읽지 않는다. 위 안내 문장이 내용을 설명한다
     Column(
         modifier = Modifier
+            .a11yHidden()
             .width(300.dp)
             .shadow(
                 elevation = 12.dp,

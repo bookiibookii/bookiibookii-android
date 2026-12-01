@@ -13,10 +13,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -74,13 +79,19 @@ private fun TrackerDirectMeetingConfirmDialogContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            val title = "약속을 확인해주세요!"
             Row(
+                // 단계 칩 "3/3" 과 제목을 한 제목으로 읽는다(단계 이름은 화면에 없어 상수로 넣는다)
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = listOf(A11yLabels.STEP_POSITION_OF.format(3, 3, A11yLabels.STEP_MEETING_CONFIRM), title).joinToString(", ")
+                    heading()
+                },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 StepChip(text = "3/3")
                 Text(
-                    text = "약속을 확인해주세요!",
+                    text = title,
                     style = BookiiBookiiTheme.typography.bold24,
                     color = BookiiBookiiTheme.colors.grey900,
                 )
@@ -145,7 +156,9 @@ private fun StepChip(text: String) {
 @Composable
 private fun ReadOnlyField(label: String, value: String) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(

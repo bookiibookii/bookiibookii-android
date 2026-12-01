@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +38,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookiibookii.bookiibookii.data.model.group.GroupItem
 import com.bookiibookii.bookiibookii.group.model.GroupSearchUiState
 import com.bookiibookii.bookiibookii.group.vm.GroupSearchViewModel
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.FilterChip
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -158,7 +161,7 @@ fun GroupSearchScreen(
         ) {
             when {
                 uiState.loading && uiState.items.isEmpty() -> {
-                    CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain)
+                    CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain)
                 }
 
                 uiState.error != null && uiState.items.isEmpty() -> {
@@ -175,7 +178,7 @@ fun GroupSearchScreen(
                             text = "다시 시도",
                             style = BookiiBookiiTheme.typography.medium14,
                             color = BookiiBookiiTheme.colors.uiMain,
-                            modifier = Modifier.clickable(onClick = onRetry),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onRetry),
                         )
                     }
                 }
@@ -232,7 +235,7 @@ fun GroupSearchScreen(
                                 ) {
                                     CircularProgressIndicator(
                                         color = BookiiBookiiTheme.colors.uiMain,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(24.dp).a11yLabel(A11yLabels.LOADING),
                                     )
                                 }
                             }

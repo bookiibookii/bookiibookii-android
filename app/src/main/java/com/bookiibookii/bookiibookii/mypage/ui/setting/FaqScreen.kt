@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,10 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.openReportChannel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.mypage.FaqItem
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import kotlinx.coroutines.launch
@@ -136,7 +141,7 @@ fun FaqScreen(
                     .height(72.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(BookiiBookiiTheme.colors.white)
-                    .clickable { onInquiryClick() },
+                    .clickable(role = Role.Button) { onInquiryClick() },
                 contentAlignment = Alignment.Center,
             ) {
                 Text("1:1 문의", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.black)
@@ -147,7 +152,7 @@ fun FaqScreen(
                     .height(72.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(BookiiBookiiTheme.colors.uiPointRed)
-                    .clickable { onReportClick() },
+                    .clickable(role = Role.Button) { onReportClick() },
                 contentAlignment = Alignment.Center,
             ) {
                 Text("신고", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.white)
@@ -199,6 +204,7 @@ private fun InquiryBottomSheetContent(
             text = "1:1 문의하기",
             style = BookiiBookiiTheme.typography.semibold20,
             color = BookiiBookiiTheme.colors.grey900,
+            modifier = Modifier.a11yHeading(),
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text = "제목", style = BookiiBookiiTheme.typography.medium14, color = BookiiBookiiTheme.colors.grey700)
@@ -209,6 +215,7 @@ private fun InquiryBottomSheetContent(
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .a11yLabel(A11yLabels.INQUIRY_TITLE_INPUT)
                     .clip(RoundedCornerShape(12.dp))
                     .background(BookiiBookiiTheme.colors.grey100)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -232,6 +239,7 @@ private fun InquiryBottomSheetContent(
                 textStyle = BookiiBookiiTheme.typography.regular15.copy(color = BookiiBookiiTheme.colors.grey900),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .a11yLabel(A11yLabels.INQUIRY_CONTENT_INPUT)
                     .clip(RoundedCornerShape(12.dp))
                     .background(BookiiBookiiTheme.colors.grey100)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -256,7 +264,7 @@ private fun InquiryBottomSheetContent(
                 .height(56.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(if (isEnabled) BookiiBookiiTheme.colors.uiMain else BookiiBookiiTheme.colors.grey200)
-                .clickable(enabled = isEnabled) { onSubmit(title.trim(), content.trim()) },
+                .clickable(enabled = isEnabled, role = Role.Button) { onSubmit(title.trim(), content.trim()) },
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -283,7 +291,7 @@ private fun FaqTopBar(onBackClick: () -> Unit) {
                 text = "자주 묻는 질문 / 신고하기",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).a11yHeading(),
                 textAlign = TextAlign.Center,
             )
             Box(modifier = Modifier.size(40.dp))
@@ -329,7 +337,11 @@ private fun FaqItemCard(item: FaqItem, isExpanded: Boolean, onToggle: () -> Unit
                 if (isExpanded) Modifier.border(1.dp, BookiiBookiiTheme.colors.uiMain, RoundedCornerShape(20.dp))
                 else Modifier
             )
-            .clickable { onToggle() }
+            .clickable(
+                onClickLabel = if (isExpanded) A11yLabels.COLLAPSE else A11yLabels.EXPAND,
+                role = Role.Button,
+            ) { onToggle() }
+            .a11yState(if (isExpanded) A11yLabels.EXPANDED else A11yLabels.COLLAPSED)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

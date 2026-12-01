@@ -34,12 +34,21 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.tracker.model.DeliveryCompany
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -95,6 +104,7 @@ private fun TrackerDeliveryTrackingNumberDialogContent(
                 text = "운송장 등록",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             CloseButton(onClick = onDismiss)
         }
@@ -155,7 +165,11 @@ private fun DeliveryCompanyField(
                         color = BookiiBookiiTheme.colors.grey200,
                         shape = BookiiBookiiTheme.shape.round20,
                     )
-                    .clickable { expanded = true }
+                    .clickable(role = Role.Button) { expanded = true }
+                    .clearAndSetSemantics {
+                        contentDescription = A11yLabels.SELECT_DELIVERY_COMPANY
+                        selected?.let { stateDescription = it.label }
+                    }
                     .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -248,7 +262,9 @@ private fun TrackingNumberField(
                 cursorBrush = SolidColor(BookiiBookiiTheme.colors.uiMain),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .a11yLabel(A11yLabels.TRACKING_NUMBER_INPUT),
             )
         }
     }
@@ -268,7 +284,7 @@ private fun SubmitButton(
                 if (enabled) BookiiBookiiTheme.colors.uiMain
                 else BookiiBookiiTheme.colors.grey200,
             )
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -287,6 +303,9 @@ private fun SubmitButton(
 @Composable
 private fun RequiredLabel(text: String) {
     Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            stateDescription = A11yLabels.REQUIRED
+        },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -299,6 +318,7 @@ private fun RequiredLabel(text: String) {
             text = "*",
             style = BookiiBookiiTheme.typography.regular14,
             color = BookiiBookiiTheme.colors.uiMain,
+            modifier = Modifier.a11yHidden(),
         )
     }
 }

@@ -13,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.tracker.ui.component.dDayA11y
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -77,7 +79,9 @@ private fun TrackerStepItem(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) { },
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
@@ -130,6 +134,7 @@ private fun StepChip(status: TrackerStepStatus) {
                     text = status.chipText,
                     style = BookiiBookiiTheme.typography.regular11,
                     color = BookiiBookiiTheme.colors.uiMain,
+                    modifier = Modifier.dDayA11y(status.chipText),
                 )
             }
         }

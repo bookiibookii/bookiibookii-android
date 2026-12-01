@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,6 +59,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.ComRetryBus
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.group.GroupDetailResponse
 import com.bookiibookii.bookiibookii.error.ErrorActivity
@@ -196,6 +202,7 @@ fun GroupDetailRoute(
         GroupCommentBottomSheetRoute(
             expanded = expanded,
             onExpand = { expanded = true },
+            onCollapse = { expanded = false },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
@@ -332,7 +339,7 @@ fun GroupDetailScreen(
         ) {
             when {
                 uiState.loading && uiState.detail == null -> {
-                    CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain)
+                    CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain)
                 }
 
                 uiState.error != null && uiState.detail == null -> {
@@ -349,7 +356,7 @@ fun GroupDetailScreen(
                             text = "다시 시도",
                             style = BookiiBookiiTheme.typography.medium14,
                             color = BookiiBookiiTheme.colors.uiMain,
-                            modifier = Modifier.clickable(onClick = onRetry),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onRetry),
                         )
                     }
                 }
@@ -436,7 +443,9 @@ private fun GroupDetailHeader(
                 text = "그룹 상세",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .a11yHeading(),
             )
             if (showEditMenu) {
                 GroupDetailEditMenu(
@@ -495,7 +504,7 @@ private fun GroupDetailMenuItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -530,7 +539,7 @@ private fun GroupDetailEditMenu(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_meetball),
-                contentDescription = "더보기",
+                contentDescription = A11yLabels.MORE_MENU,
                 tint = BookiiBookiiTheme.colors.black,
             )
         }
@@ -607,7 +616,10 @@ private fun GroupDetailBookInfo(
     hostProfileImageUrl: String?,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        // 표지 · 제목 · 기간 · 호스트 · 그룹명을 한 번에 읽는다
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         BookCover(
@@ -680,6 +692,7 @@ private fun GroupDetailBookInfo(
                         text = "·",
                         style = BookiiBookiiTheme.typography.regular15,
                         color = BookiiBookiiTheme.colors.grey700,
+                        modifier = Modifier.a11yHidden(),
                     )
                     Text(
                         text = groupName,
@@ -735,7 +748,9 @@ private fun GroupDetailDescriptionCard(
                 text = title,
                 style = BookiiBookiiTheme.typography.medium16,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.padding(bottom = 12.dp),
+                modifier = Modifier
+                    .padding(bottom = 12.dp)
+                    .a11yHeading(),
             )
             HorizontalDivider(thickness = 1.dp, color = BookiiBookiiTheme.colors.grey100)
         }
@@ -783,12 +798,14 @@ private fun GroupDetailDescriptionCard(
                             color = BookiiBookiiTheme.colors.grey600,
                             textDecoration = TextDecoration.Underline,
                             // 클릭 시 표시된 값으로 카카오맵 검색 (앱 있으면 앱, 없으면 브라우저)
-                            modifier = Modifier.clickable {
-                                val url = "https://map.kakao.com/link/search/${Uri.encode(exchangePlaceName)}"
-                                runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                                }
-                            },
+                            modifier = Modifier
+                                .a11yLabel(A11yLabels.VIEW_MAP_OF.format(exchangePlaceName))
+                                .clickable(role = Role.Button) {
+                                    val url = "https://map.kakao.com/link/search/${Uri.encode(exchangePlaceName)}"
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                    }
+                                },
                         )
                         if (exchangePlaceAddress != null) {
                             Text(
@@ -851,11 +868,13 @@ private fun GroupDetailMembersCard(
                     text = "참여 멤버",
                     style = BookiiBookiiTheme.typography.medium16,
                     color = BookiiBookiiTheme.colors.grey900,
+                    modifier = Modifier.a11yHeading(),
                 )
                 Text(
                     text = "$matchedCount/$maxCapacity 명",
                     style = BookiiBookiiTheme.typography.regular14,
                     color = BookiiBookiiTheme.colors.uiMain,
+                    modifier = Modifier.a11yLabel(A11yLabels.MEMBER_COUNT_OF.format(matchedCount, maxCapacity)),
                 )
             }
             HorizontalDivider(thickness = 1.dp, color = BookiiBookiiTheme.colors.grey100)
@@ -880,6 +899,7 @@ private fun ParticipantSlotRow(slot: ParticipantSlot) {
             modifier = Modifier.size(40.dp),
             imageUrl = slot.profileImageUrl,
             onClick = slot.nickname?.let { nick -> { onProfileClick(nick) } },
+            contentDescription = slot.nickname?.let { A11yLabels.USER_PROFILE_OF.format(it) },
         )
         when (slot.role) {
             "HOST" -> Row(

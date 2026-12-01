@@ -1,12 +1,13 @@
 package com.bookiibookii.bookiibookii.home.ui.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.home.HomeTab
@@ -50,7 +52,9 @@ internal fun HomeTabRow(
 
         // 피그마 내부 Row: gap=12dp, pt=12dp, left-aligned
         Row(
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp),
+            modifier = Modifier
+                .padding(start = 16.dp, top = 12.dp)
+                .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             tabLabels.forEach { (tab, label) ->
@@ -67,7 +71,11 @@ internal fun HomeTabRow(
                     style = typography.medium18,
                     color = if (isSelected) colors.uiMain else colors.grey400,
                     modifier = Modifier
-                        .clickable { onTabSelect(tab) }
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.Tab,
+                            onClick = { onTabSelect(tab) },
+                        )
                         .drawBehind {
                             val strokeWidth = 2.dp.toPx()
                             drawLine(

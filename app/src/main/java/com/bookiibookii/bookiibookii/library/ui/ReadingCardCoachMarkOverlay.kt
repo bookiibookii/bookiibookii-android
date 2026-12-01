@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +53,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -86,19 +91,26 @@ fun ReadingCardCoachMarkOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(CoachMarkDim)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) { advance() },
+            .background(CoachMarkDim),
     ) {
+        // 화면 아무 곳이나 눌러도 다음 단계로 간다. 스크린리더에는 안내문과 다음 버튼만 읽히게 이 영역은 숨긴다
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .a11yHidden()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { advance() },
+        )
+
         // 단계 전환 시 콘텐츠 cross-fade
         AnimatedContent(
             targetState = currentStep,
             transitionSpec = {
                 fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(200))
             },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().a11yPolite(),
             label = "coach_mark_step",
         ) { step ->
             Box(modifier = Modifier.fillMaxSize()) {
@@ -133,6 +145,7 @@ fun ReadingCardCoachMarkOverlay(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
+                        role = Role.Button,
                     ) { advance() },
                 contentAlignment = Alignment.Center,
             ) {
@@ -250,7 +263,7 @@ private fun CoachMarkStep2Content(bookmarkTopLeft: Offset) {
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_bookmark_fill),
-                contentDescription = "북마크",
+                contentDescription = null,
                 tint = BookiiBookiiTheme.colors.uiMain,
                 modifier = Modifier.size(20.dp),
             )
@@ -321,7 +334,7 @@ private fun CoachMarkStep3Content(shareTopLeft: Offset) {
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_share),
-                contentDescription = "공유",
+                contentDescription = null,
                 tint = BookiiBookiiTheme.colors.grey900,
                 modifier = Modifier.size(32.dp),
             )
@@ -413,7 +426,10 @@ private fun CoachMarkStep4Content(modifier: Modifier = Modifier) {
 /** 4단계 캐러셀 인디케이터 – 활성 dot 크기 변화에 애니메이션 적용 */
 @Composable
 private fun CoachMarkStepIndicator(currentStep: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.a11yLabel(A11yLabels.PAGE_POSITION_OF.format(currentStep + 1, COACH_MARK_TOTAL_STEPS)),
+    ) {
         repeat(COACH_MARK_TOTAL_STEPS) { index ->
             val isActive = index == currentStep
             val width by animateDpAsState(

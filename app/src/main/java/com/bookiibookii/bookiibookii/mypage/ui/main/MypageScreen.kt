@@ -30,6 +30,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.data.model.mypage.BookReviewSummaryDto
 import com.bookiibookii.bookiibookii.data.model.mypage.ReceivedMemberReviewDto
@@ -97,7 +100,12 @@ fun MypageScreen(
     var showShareDialog by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().background(BookiiBookiiTheme.colors.uiBg)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .a11yHiddenIf(showShareDialog)
+                .background(BookiiBookiiTheme.colors.uiBg),
+        ) {
             Box(modifier = Modifier.fillMaxWidth().background(BookiiBookiiTheme.colors.white)) {
                 MypTopBar(
                     title = if (isOwner) "마이페이지" else "${profile?.nickname ?: ""}님의 프로필",
@@ -193,12 +201,17 @@ private fun MypTopBar(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             BookiiBackButton(onClick = onBackClick)
-            Text(text = title, style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900)
+            Text(
+                text = title,
+                style = BookiiBookiiTheme.typography.medium20,
+                color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
+            )
             if (showSettings) {
                 IconButton(onClick = onSettingClick, modifier = Modifier.size(40.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.ic_gear),
-                        contentDescription = "설정",
+                        contentDescription = A11yLabels.SETTINGS,
                         tint = BookiiBookiiTheme.colors.grey900,
                         modifier = Modifier.size(32.dp),
                     )

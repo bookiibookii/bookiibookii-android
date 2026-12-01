@@ -24,9 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -67,7 +69,7 @@ private fun CardImagePickerContent(onCamera: () -> Unit, onGallery: () -> Unit) 
                 .align(Alignment.CenterHorizontally),
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Text("독서 카드 이미지 추가", style = BookiiBookiiTheme.typography.semibold20, color = BookiiBookiiTheme.colors.grey900)
+        Text("독서 카드 이미지 추가", style = BookiiBookiiTheme.typography.semibold20, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHeading())
         Spacer(modifier = Modifier.height(16.dp))
         Box(
             modifier = Modifier
@@ -75,7 +77,7 @@ private fun CardImagePickerContent(onCamera: () -> Unit, onGallery: () -> Unit) 
                 .height(56.dp)
                 .clip(BookiiBookiiTheme.shape.round20)
                 .background(BookiiBookiiTheme.colors.grey900)
-                .clickable { onCamera() },
+                .clickable(role = Role.Button) { onCamera() },
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -92,7 +94,7 @@ private fun CardImagePickerContent(onCamera: () -> Unit, onGallery: () -> Unit) 
                 .clip(BookiiBookiiTheme.shape.round20)
                 .border(1.dp, BookiiBookiiTheme.colors.grey200, BookiiBookiiTheme.shape.round20)
                 .background(BookiiBookiiTheme.colors.white)
-                .clickable { onGallery() },
+                .clickable(role = Role.Button) { onGallery() },
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

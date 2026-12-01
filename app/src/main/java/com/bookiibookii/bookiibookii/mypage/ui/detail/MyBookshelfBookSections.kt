@@ -32,6 +32,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,9 @@ import com.bookiibookii.bookiibookii.data.model.mypage.RepresentativeBook
 import com.bookiibookii.bookiibookii.mypage.ui.main.BookSpineItem
 import com.bookiibookii.bookiibookii.onboarding.steps.model.BookSearchState
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.LifeBookSearchDialog
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.common.GroupTagMapper
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
@@ -67,10 +72,10 @@ internal fun RepresentativeBookSection(
                 border = BorderStroke(1.dp, BookiiBookiiTheme.colors.grey200),
                 color = BookiiBookiiTheme.colors.white,
             ) {
-                Text(text = "${books.size}/7권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                Text(text = "${books.size}/7권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).a11yText(A11yLabels.BOOK_COUNT_OF.format(books.size, 7)))
             }
             Spacer(modifier = Modifier.weight(1f))
-            Surface(shape = RoundedCornerShape(8.dp), color = BookiiBookiiTheme.colors.grey200, modifier = Modifier.clickable { onEditClick() }) {
+            Surface(shape = RoundedCornerShape(8.dp), color = BookiiBookiiTheme.colors.grey200, modifier = Modifier.clickable(role = Role.Button) { onEditClick() }.a11yLabel(A11yLabels.EDIT_OF.format("대표 책"))) {
                 Text(text = "수정", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             }
         }
@@ -123,7 +128,7 @@ internal fun LifeBookSection(
                 border = BorderStroke(1.dp, BookiiBookiiTheme.colors.grey200),
                 color = BookiiBookiiTheme.colors.white,
             ) {
-                Text(text = "${lifeBooks.size}/3권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                Text(text = "${lifeBooks.size}/3권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).a11yText(A11yLabels.BOOK_COUNT_OF.format(lifeBooks.size, 3)))
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -131,10 +136,10 @@ internal fun LifeBookSection(
             for (slotIndex in 0..2) {
                 val book = lifeBooks.getOrNull(slotIndex)
                 if (book != null) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { }) {
                         Box(modifier = Modifier.fillMaxWidth().aspectRatio(119f / 170f)) {
                             if (book.image != null) {
-                                AsyncImage(model = book.image, contentDescription = book.title, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)))
+                                AsyncImage(model = book.image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)))
                             } else {
                                 Box(modifier = Modifier.matchParentSize().clip(RoundedCornerShape(10.dp)).background(BookiiBookiiTheme.colors.grey200))
                             }
@@ -145,15 +150,23 @@ internal fun LifeBookSection(
                                     .size(28.dp)
                                     .clip(CircleShape)
                                     .background(Color.White.copy(alpha = 0.9f))
-                                    .clickable {
+                                    .clickable(role = Role.Button) {
                                         if (lifeBooks.size == 1) { editingBook = book; showSearchDialog = true }
                                         else { onDeleteFavoriteBook(book.userBookId) }
-                                    },
+                                    }
+                                    // 라벨을 누르는 요소에 둬야 아이콘이 화면 밖에 걸려도 이름이 남는다
+                                    .a11yLabel(
+                                        if (lifeBooks.size == 1) {
+                                            A11yLabels.EDIT_OF.format(book.title.stripBookSubtitle())
+                                        } else {
+                                            A11yLabels.DELETE_OF.format(book.title.stripBookSubtitle())
+                                        },
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     painter = painterResource(if (lifeBooks.size == 1) R.drawable.ic_edit else R.drawable.ic_x),
-                                    contentDescription = if (lifeBooks.size == 1) "수정" else "삭제",
+                                    contentDescription = null,
                                     tint = BookiiBookiiTheme.colors.grey700,
                                     modifier = Modifier.size(16.dp),
                                 )
@@ -173,13 +186,18 @@ internal fun LifeBookSection(
                         }
                     }
                 } else {
-                    Column(modifier = Modifier.weight(1f).clickable { editingBook = null; showSearchDialog = true }) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(role = Role.Button) { editingBook = null; showSearchDialog = true }
+                            .a11yLabel(A11yLabels.ADD_LIFE_BOOK),
+                    ) {
                         Box(
                             modifier = Modifier.fillMaxWidth().aspectRatio(119f / 170f).clip(RoundedCornerShape(10.dp)).background(BookiiBookiiTheme.colors.grey100),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(modifier = Modifier.size(48.dp).clip(CircleShape).background(BookiiBookiiTheme.colors.grey200), contentAlignment = Alignment.Center) {
-                                Icon(painter = painterResource(R.drawable.ic_plus), contentDescription = "추가", tint = BookiiBookiiTheme.colors.white, modifier = Modifier.size(24.dp))
+                                Icon(painter = painterResource(R.drawable.ic_plus), contentDescription = null, tint = BookiiBookiiTheme.colors.white, modifier = Modifier.size(24.dp))
                             }
                         }
                         Spacer(modifier = Modifier.height(52.dp))

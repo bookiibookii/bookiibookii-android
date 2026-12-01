@@ -18,6 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import androidx.compose.foundation.shape.CircleShape
@@ -103,7 +110,7 @@ fun LibraryBookmarkScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 BookiiBackButton(onClick = onBackClick)
-                Text(text = "북마크", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900)
+                Text(text = "북마크", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHeading())
                 Box(modifier = Modifier.size(40.dp))
             }
             HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 1.dp)
@@ -130,14 +137,22 @@ fun LibraryBookmarkScreen(
                         text = "최신순",
                         style = if (sortType == BookmarkSortType.RECENT) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14,
                         color = if (sortType == BookmarkSortType.RECENT) BookiiBookiiTheme.colors.grey800 else BookiiBookiiTheme.colors.grey500,
-                        modifier = Modifier.clickable { onSortChange(true) },
+                        modifier = Modifier.selectable(
+                            selected = sortType == BookmarkSortType.RECENT,
+                            role = Role.RadioButton,
+                            onClick = { onSortChange(true) },
+                        ),
                     )
-                    Text(text = " | ", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey300)
+                    Text(text = " | ", style = BookiiBookiiTheme.typography.regular14, color = BookiiBookiiTheme.colors.grey300, modifier = Modifier.a11yHidden())
                     Text(
                         text = "과거순",
                         style = if (sortType == BookmarkSortType.OLDEST) BookiiBookiiTheme.typography.semibold14 else BookiiBookiiTheme.typography.regular14,
                         color = if (sortType == BookmarkSortType.OLDEST) BookiiBookiiTheme.colors.grey800 else BookiiBookiiTheme.colors.grey500,
-                        modifier = Modifier.clickable { onSortChange(false) },
+                        modifier = Modifier.selectable(
+                            selected = sortType == BookmarkSortType.OLDEST,
+                            role = Role.RadioButton,
+                            onClick = { onSortChange(false) },
+                        ),
                     )
                 }
             }
@@ -197,7 +212,7 @@ private fun BookmarkEmptyContent(
                 .height(48.dp)
                 .clip(BookiiBookiiTheme.shape.round16)
                 .background(BookiiBookiiTheme.colors.uiMain)
-                .clickable { onMoveToLibrary() },
+                .clickable(role = Role.Button) { onMoveToLibrary() },
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -220,7 +235,8 @@ private fun BookmarkCardItem(
             .height(275.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(BookiiBookiiTheme.colors.white)
-            .clickable { onClick() },
+            .clickable(role = Role.Button) { onClick() }
+            .a11yLabel(A11yLabels.READING_CARD_OF.format(card.username)),
     ) {
         Column(
             modifier = Modifier
@@ -278,7 +294,7 @@ private fun BookmarkCardItem(
                         com.bookiibookii.bookiibookii.library.ui.reactionIconByApiKey[apiKey]?.let { iconRes ->
                             Icon(
                                 painter = painterResource(iconRes),
-                                contentDescription = null,
+                                contentDescription = reactionLabelByApiKey[apiKey],
                                 tint = Color.Unspecified,
                                 modifier = Modifier.size(13.dp),
                             )
@@ -337,6 +353,8 @@ private fun BookmarkCardItem(
                             color = BookiiBookiiTheme.colors.white,
                             maxLines = 4,
                             overflow = TextOverflow.Ellipsis,
+                            // 인용구가 비어 본문을 다시 보여 줄 때는 두 번 읽지 않게 숨긴다
+                            modifier = Modifier.a11yHiddenIf(card.quotation.isBlank()),
                         )
                     }
                 }

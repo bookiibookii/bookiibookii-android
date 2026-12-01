@@ -62,6 +62,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -76,6 +78,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.ComRetryBus
 import com.bookiibookii.bookiibookii.common.DateUtils
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yActions
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHiddenIf
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.group.CommentItem
 import com.bookiibookii.bookiibookii.data.model.group.CommentWriter
@@ -128,19 +137,22 @@ fun TrackerCommentRoute(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        TrackerCommentScreen(
-            title = title,
-            comments = uiState.comments,
-            currentUserId = currentUserId,
-            draft = uiState.draft,
-            submitting = uiState.submitting,
-            isRefreshing = uiState.isRefreshing,
-            onBackClick = onBackClick,
-            onDraftChange = viewModel::onDraftChange,
-            onSubmit = viewModel::submit,
-            onDelete = viewModel::delete,
-            onRefresh = viewModel::refresh,
-        )
+        // 코치마크가 덮고 있는 동안 뒤 화면(상단바 · 입력칸 포함)은 읽지 않는다
+        Box(modifier = Modifier.fillMaxSize().a11yHiddenIf(showCoachMark)) {
+            TrackerCommentScreen(
+                title = title,
+                comments = uiState.comments,
+                currentUserId = currentUserId,
+                draft = uiState.draft,
+                submitting = uiState.submitting,
+                isRefreshing = uiState.isRefreshing,
+                onBackClick = onBackClick,
+                onDraftChange = viewModel::onDraftChange,
+                onSubmit = viewModel::submit,
+                onDelete = viewModel::delete,
+                onRefresh = viewModel::refresh,
+            )
+        }
         if (showCoachMark) {
             TrackerCommentCoachMarkOverlay(
                 onDismiss = {
@@ -277,7 +289,11 @@ fun TrackerCommentScreen(
                         state = listState,
                         modifier = Modifier
                             .fillMaxSize()
-                            .graphicsLayer { translationY = -gapPx },
+                            .graphicsLayer { translationY = -gapPx }
+                            // 아래에서 당겨 새로고침은 드래그 전용이라 접근성 동작으로도 연다
+                            .a11yActions(
+                                A11yLabels.REFRESH to { if (!refreshingState.value) onRefreshState.value() },
+                            ),
                         contentPadding = PaddingValues(12.dp),
                     ) {
                         itemsIndexed(comments, key = { _, item -> item.id }) { index, comment ->
@@ -311,10 +327,10 @@ fun TrackerCommentScreen(
                         .padding(end = 16.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ScrollChip(rotationZ = 90f, contentDescription = "맨 위로") {
+                    ScrollChip(rotationZ = 90f, contentDescription = A11yLabels.SCROLL_TO_TOP) {
                         scope.launch { listState.animateScrollToItem(0) }
                     }
-                    ScrollChip(rotationZ = -90f, contentDescription = "맨 아래로") {
+                    ScrollChip(rotationZ = -90f, contentDescription = A11yLabels.SCROLL_TO_BOTTOM) {
                         scope.launch { listState.animateScrollToItem(comments.lastIndex.coerceAtLeast(0)) }
                     }
                 }
@@ -366,12 +382,14 @@ private fun BottomReloadIndicator(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(with(density) { gapPx.toDp() }),
+            .height(with(density) { gapPx.toDp() })
+            .a11yPolite(),
         contentAlignment = Alignment.Center,
     ) {
+        // 당기는 중에는 누를 수 없는 표시라 읽지 않고, 새로고침 중일 때만 상태를 읽는다
         Icon(
             painter = painterResource(R.drawable.ic_reload),
-            contentDescription = "새로고침",
+            contentDescription = if (isRefreshing) A11yLabels.REFRESHING else null,
             tint = BookiiBookiiTheme.colors.grey400,
             modifier = Modifier
                 .size(32.dp)
@@ -404,7 +422,8 @@ private fun TrackerCommentHeader(
                 color = BookiiBookiiTheme.colors.grey900,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(horizontal = 48.dp),
+                    .padding(horizontal = 48.dp)
+                    .a11yHeading(),
             )
         }
         Box(
@@ -463,35 +482,49 @@ private fun CommentItemRow(
     val isPressed by interactionSource.collectIsPressedAsState()
 
     Box(modifier = Modifier.padding(start = indentStart)) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { rowSize = it }
                 .background(
                     if (isPressed) BookiiBookiiTheme.colors.grey100 else Color.Transparent,
                 )
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = {},
-                    // 본인 댓글에만 long-press 허용. 타인은 null이라 무반응
-                    onLongClick = if (isMine) ({ showPopover = true }) else null,
-                )
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top,
+                // 행 글자는 한 덩어리로 읽고, 본인 댓글의 길게 누르기(삭제)는 대체 동작으로 연다
+                .semantics(mergeDescendants = true) { }
+                .then(if (isMine) Modifier.a11yActions(A11yLabels.DELETE to { showPopover = true }) else Modifier),
         ) {
-            ProfilePlaceholder(
-                modifier = Modifier.size(profileSize),
-                imageUrl = comment.writer.profileImage,
+            // 터치 전용 층: 누름 강조와 길게 누르기를 받는다. 누를 일이 없는 빈 클릭이 읽히지 않게 트리에서는 뺀다
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .a11yHidden()
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = {},
+                        // 본인 댓글에만 long-press 허용. 타인은 null이라 무반응
+                        onLongClick = if (isMine) ({ showPopover = true }) else null,
+                    ),
             )
-            CommentMetaAndBody(
-                nickname = comment.writer.name,
-                nicknameColor = nicknameColorFor(comment.writer.role),
-                createdAt = comment.createdAt,
-                secret = comment.secret,
-                content = comment.content,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                ProfilePlaceholder(
+                    modifier = Modifier.size(profileSize),
+                    imageUrl = comment.writer.profileImage,
+                )
+                CommentMetaAndBody(
+                    nickname = comment.writer.name,
+                    nicknameColor = nicknameColorFor(comment.writer.role),
+                    createdAt = comment.createdAt,
+                    secret = comment.secret,
+                    content = comment.content,
+                )
+            }
         }
         if (showPopover) {
             val density = LocalDensity.current
@@ -556,7 +589,7 @@ private fun CommentMetaAndBody(
                 if (secret) {
                     Icon(
                         painter = painterResource(R.drawable.ic_lock),
-                        contentDescription = "비공개",
+                        contentDescription = A11yLabels.PRIVATE_COMMENT,
                         tint = BookiiBookiiTheme.colors.grey500,
                         modifier = Modifier.size(16.dp),
                     )
@@ -584,7 +617,7 @@ private fun ScrollChip(
             .clip(CircleShape)
             .background(BookiiBookiiTheme.colors.white)
             .border(1.dp, BookiiBookiiTheme.colors.grey200, CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -641,7 +674,9 @@ private fun TrackerCommentInput(
             BasicTextField(
                 value = draft,
                 onValueChange = onDraftChange,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .a11yLabel(A11yLabels.MESSAGE_INPUT),
                 textStyle = BookiiBookiiTheme.typography.regular15.copy(
                     color = BookiiBookiiTheme.colors.grey900,
                 ),
@@ -676,12 +711,12 @@ private fun SendChip(enabled: Boolean, onClick: () -> Unit) {
             .size(44.dp)
             .clip(CircleShape)
             .background(bg)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_up),
-            contentDescription = "등록",
+            contentDescription = A11yLabels.SEND,
             tint = BookiiBookiiTheme.colors.white,
             modifier = Modifier.size(24.dp),
         )

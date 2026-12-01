@@ -40,7 +40,7 @@ fun TrackerListItemResDTO.toCardModel(): TrackerCardModel {
         progressLabel = displayStatusLabel.orEmpty(),
         dDay = "D-${(remainingDays ?: 0).coerceAtLeast(0)}",
         left = myCurrentBook.toProfile()
-            .copy(progressLabelOverride = progressTextOverride(displayStatus, isMine = true)),
+            .copy(progressLabelOverride = progressTextOverride(displayStatus, isMine = true), isMe = true),
         right = partnerCurrentBook.toProfile()
             .copy(progressLabelOverride = progressTextOverride(displayStatus, isMine = false)),
         primaryAction = primary,

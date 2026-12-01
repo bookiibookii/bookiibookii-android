@@ -31,6 +31,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -118,7 +119,8 @@ fun BookiiToastContent(
         modifier = modifier
             .background(BookiiBookiiTheme.colors.white, RoundedCornerShape(20.dp))
             .border(1.dp, BookiiBookiiTheme.colors.grey200, RoundedCornerShape(20.dp))
-            .padding(16.dp),
+            .padding(16.dp)
+            .a11yPolite(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(

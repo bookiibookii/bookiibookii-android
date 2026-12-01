@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,11 +21,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
@@ -78,6 +83,7 @@ private fun TrackerDeliveryReceiveConfirmDialogContent(
                 text = "책을 받았나요?",
                 style = BookiiBookiiTheme.typography.bold24,
                 color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yHeading(),
             )
             CloseButton(onClick = onDismiss)
         }
@@ -87,16 +93,21 @@ private fun TrackerDeliveryReceiveConfirmDialogContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.Top,
         ) {
+            val checkLabel = "책의 상태를 확인했습니다"
             CheckBox(
                 checked = isChecked,
                 onToggle = { isChecked = !isChecked },
+                label = checkLabel,
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // 같은 토글이 체크박스 이름으로 읽히므로 문구 쪽은 트리에서 뺀다(터치는 그대로)
                 Text(
-                    text = "책의 상태를 확인했습니다",
+                    text = checkLabel,
                     style = BookiiBookiiTheme.typography.regular15,
                     color = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.clickable(onClick = { isChecked = !isChecked }),
+                    modifier = Modifier
+                        .a11yHidden()
+                        .clickable(onClick = { isChecked = !isChecked }),
                 )
                 Text(
                     text = "파손, 훼손, 낙서 등이 있다면 즉시 상대방에게\n댓글로 알려주세요.",
@@ -111,6 +122,7 @@ private fun TrackerDeliveryReceiveConfirmDialogContent(
             style = if (isChecked) CardButtonStyle.Main else CardButtonStyle.Grey,
             onClick = if (isChecked) onConfirmClick else {{}},
             modifier = Modifier.fillMaxWidth(),
+            enabled = isChecked,
             shape = BookiiBookiiTheme.shape.round16,
             textStyle = BookiiBookiiTheme.typography.regular15,
         )
@@ -121,6 +133,7 @@ private fun TrackerDeliveryReceiveConfirmDialogContent(
 private fun CheckBox(
     checked: Boolean,
     onToggle: () -> Unit,
+    label: String,
 ) {
     Box(
         modifier = Modifier
@@ -133,7 +146,8 @@ private fun CheckBox(
                 },
                 shape = BookiiBookiiTheme.shape.round5,
             )
-            .clickable(onClick = onToggle),
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
+            .a11yLabel(label),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

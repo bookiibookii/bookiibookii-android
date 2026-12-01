@@ -25,6 +25,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -61,7 +63,7 @@ fun BookiiTopBar(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_person2),
-                        contentDescription = "프로필",
+                        contentDescription = A11yLabels.PROFILE,
                         tint = Color.Unspecified,
                         modifier = Modifier.size(24.dp),
                     )
@@ -83,11 +85,13 @@ fun BookiiTopBar(
                 Box {
                     IconButton(
                         onClick = onNotificationClick,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier
+                            .size(40.dp)
+                            .a11yState(if (hasNewNotification) A11yLabels.HAS_NEW_NOTIFICATION else null),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_alert_32),
-                            contentDescription = "알림",
+                            contentDescription = A11yLabels.NOTIFICATION,
                             tint = Color.Unspecified,
                             modifier = Modifier.size(32.dp),
                         )

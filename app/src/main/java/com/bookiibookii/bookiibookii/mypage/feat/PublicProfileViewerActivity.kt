@@ -40,6 +40,8 @@ import com.bookiibookii.bookiibookii.mypage.nav.captureProfileCardBitmap
 import com.bookiibookii.bookiibookii.mypage.nav.compositeProfileCardFullBleed
 import com.bookiibookii.bookiibookii.mypage.nav.saveProfileBitmapToGallery
 import com.bookiibookii.bookiibookii.mypage.ui.main.ProfileShareCardContent
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.onboarding.Intro.LoginIntroActivity
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
@@ -75,7 +77,7 @@ class PublicProfileViewerActivity : ComponentActivity() {
 
                 when (val s = state) {
                     ViewerState.Loading -> CenterBox(isDark) {
-                        CircularProgressIndicator(color = BookiiBookiiTheme.colors.uiMain)
+                        CircularProgressIndicator(modifier = Modifier.a11yLabel(A11yLabels.LOADING), color = BookiiBookiiTheme.colors.uiMain)
                     }
                     ViewerState.Error -> CenterBox(isDark) {
                         Column(

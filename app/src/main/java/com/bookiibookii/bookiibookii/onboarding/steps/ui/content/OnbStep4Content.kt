@@ -30,6 +30,8 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.onboarding.steps.OnbViewModel
 import com.bookiibookii.bookiibookii.onboarding.steps.model.OnbState
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.OnbSubHeadCard
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 private const val MAX_INTRO_LENGTH = 50
@@ -65,7 +67,8 @@ internal fun OnbStep4Content(vm: OnbViewModel, state: OnbState) {
                     .clip(RoundedCornerShape(16.dp))
                     .border(1.dp, colors.grey300, RoundedCornerShape(16.dp))
                     .background(colors.white)
-                    .padding(16.dp),
+                    .padding(16.dp)
+                    .a11yLabel(A11yLabels.INTRODUCTION_INPUT),
                 textStyle = typography.regular15.copy(color = colors.grey900),
                 cursorBrush = SolidColor(colors.uiMain),
                 keyboardOptions = KeyboardOptions(
@@ -96,6 +99,7 @@ internal fun OnbStep4Content(vm: OnbViewModel, state: OnbState) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
+                    .a11yLabel(A11yLabels.CHARACTER_COUNT_OF.format(state.selfIntro.length, MAX_INTRO_LENGTH))
             )
         }
     }

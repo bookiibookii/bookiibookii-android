@@ -1,6 +1,10 @@
 package com.bookiibookii.bookiibookii.library.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,6 +50,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
 import androidx.compose.ui.platform.LocalContext
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.onboarding.login.TokenManager
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
@@ -235,7 +246,7 @@ fun LibraryAddCardScreen(
                     text = if (isEdit) "독서카드 수정" else "독서카드 추가",
                     style = BookiiBookiiTheme.typography.medium20,
                     color = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).a11yHeading(),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.size(40.dp))
@@ -255,6 +266,7 @@ fun LibraryAddCardScreen(
                 AddCardMode.TEXT -> {
                     AddCardField(
                         label = "인용구",
+                        inputLabel = A11yLabels.QUOTE_INPUT,
                         required = true,
                         value = quote,
                         onValueChange = {
@@ -276,12 +288,14 @@ fun LibraryAddCardScreen(
                             pageError = false
                         },
                         placeholder = "페이지를 입력해주세요.",
+                        inputLabel = A11yLabels.PAGE_INPUT,
                         singleLine = true,
                         keyboardType = KeyboardType.Number,
                         errorText = if (pageError) "페이지를 입력해주세요" else null,
                     )
                     AddCardField(
                         label = "메모",
+                        inputLabel = A11yLabels.MEMO_INPUT,
                         required = false,
                         value = memo,
                         onValueChange = { if (it.length <= memoMax) memo = it },
@@ -292,6 +306,7 @@ fun LibraryAddCardScreen(
                 AddCardMode.PHOTO -> {
                     var showPhotoSheet by remember { mutableStateOf(false) }
                     Column {
+                        val photoModel = selectedImageUri ?: initialImageUrl
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -299,10 +314,11 @@ fun LibraryAddCardScreen(
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(BookiiBookiiTheme.colors.grey200)
                                 .border(1.dp, BookiiBookiiTheme.colors.grey300, RoundedCornerShape(20.dp))
-                                .clickable { showPhotoSheet = true },
+                                .clickable(role = Role.Button) { showPhotoSheet = true }
+                                // 사진이 없을 때는 보이는 "사진 업로드" 글자가 이름이 된다
+                                .then(if (photoModel != null) Modifier.a11yLabel(A11yLabels.CHANGE_PHOTO) else Modifier),
                             contentAlignment = Alignment.Center,
                         ) {
-                            val photoModel = selectedImageUri ?: initialImageUrl
                             if (photoModel != null) {
                                 coil.compose.AsyncImage(
                                     model              = photoModel,
@@ -322,7 +338,7 @@ fun LibraryAddCardScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.ic_edit),
-                                        contentDescription = "사진 변경",
+                                        contentDescription = null,
                                         tint = BookiiBookiiTheme.colors.grey500,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -363,12 +379,14 @@ fun LibraryAddCardScreen(
                             pageError = false
                         },
                         placeholder = "페이지를 입력해주세요.",
+                        inputLabel = A11yLabels.PAGE_INPUT,
                         singleLine = true,
                         keyboardType = KeyboardType.Number,
                         errorText = if (pageError) "페이지를 입력해주세요" else null,
                     )
                     AddCardField(
                         label = "메모",
+                        inputLabel = A11yLabels.MEMO_INPUT,
                         required = false,
                         value = memo,
                         onValueChange = { if (it.length <= memoMax) memo = it },
@@ -408,7 +426,13 @@ fun LibraryAddCardScreen(
                     .height(56.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (hasChanges) BookiiBookiiTheme.colors.grey900 else BookiiBookiiTheme.colors.grey200)
-                    .then(if (hasChanges) Modifier.clickable(onClick = submit) else Modifier),
+                    .then(
+                        if (hasChanges) Modifier.clickable(role = Role.Button, onClick = submit)
+                        else Modifier.semantics(mergeDescendants = true) {
+                            role = Role.Button
+                            disabled()
+                        }
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -431,7 +455,7 @@ fun LibraryAddCardScreen(
                         .height(56.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(BookiiBookiiTheme.colors.grey200)
-                        .clickable { showPreview = true },
+                        .clickable(role = Role.Button) { showPreview = true },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -446,7 +470,7 @@ fun LibraryAddCardScreen(
                         .height(56.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(BookiiBookiiTheme.colors.grey900)
-                        .clickable(onClick = submit),
+                        .clickable(role = Role.Button, onClick = submit),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -476,6 +500,7 @@ fun LibraryAddCardScreen(
 @Composable
 private fun AddCardField(
     label: String,
+    inputLabel: String,
     required: Boolean,
     value: String,
     onValueChange: (String) -> Unit,
@@ -498,7 +523,7 @@ private fun AddCardField(
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(text = label, style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
                 if (required) {
-                    Text(text = " *", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.uiPointRed)
+                    Text(text = " *", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.uiPointRed, modifier = Modifier.a11yHidden())
                 }
             }
             if (maxLength != null) {
@@ -506,6 +531,7 @@ private fun AddCardField(
                     text = "${value.length}/$maxLength",
                     style = BookiiBookiiTheme.typography.regular14,
                     color = BookiiBookiiTheme.colors.grey400,
+                    modifier = Modifier.a11yText(A11yLabels.CHARACTER_COUNT_OF.format(value.length, maxLength)),
                 )
             }
         }
@@ -518,6 +544,8 @@ private fun AddCardField(
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             modifier = Modifier
                 .fillMaxWidth()
+                .a11yLabel(inputLabel)
+                .a11yState(if (required) A11yLabels.REQUIRED else null)
                 .then(if (singleLine) Modifier.height(54.dp) else Modifier)
                 .clip(RoundedCornerShape(20.dp))
                 .background(BookiiBookiiTheme.colors.white)
@@ -549,7 +577,7 @@ private fun AddCardField(
                 text = errorText,
                 style = BookiiBookiiTheme.typography.regular14,
                 color = BookiiBookiiTheme.colors.uiPointRed,
-                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                modifier = Modifier.padding(top = 4.dp, start = 4.dp).a11yPolite(),
             )
         }
     }

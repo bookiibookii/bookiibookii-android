@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +41,10 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.DateUtils
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.mypage.NoticeSummary
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -122,7 +127,7 @@ private fun NoticeTopBar(onBackClick: () -> Unit) {
                 text = "공지사항",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).a11yHeading(),
                 textAlign = TextAlign.Center,
             )
             Box(modifier = Modifier.size(40.dp))
@@ -167,7 +172,8 @@ private fun NoticeItemCard(notice: NoticeSummary, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(colors.white)
-            .clickable { onClick() }
+            .clickable(role = Role.Button) { onClick() }
+            .a11yState(if (notice.isRead) null else A11yLabels.UNREAD)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -261,6 +267,7 @@ private fun NoticeItemCard(notice: NoticeSummary, onClick: () -> Unit) {
                 text = "·",
                 style = BookiiBookiiTheme.typography.regular14,
                 color = colors.grey500,
+                modifier = Modifier.a11yHidden(),
             )
             Spacer(modifier = Modifier.size(4.dp))
             Text(

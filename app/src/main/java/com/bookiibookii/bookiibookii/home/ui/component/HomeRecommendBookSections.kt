@@ -15,10 +15,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.data.model.group.HomeSectionItem
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.BookCover
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
@@ -42,7 +45,10 @@ internal fun BookThumbnail(
     val colors = BookiiBookiiTheme.colors
     val typography = BookiiBookiiTheme.typography
     Column(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            // 누르면 이 책으로 그룹을 검색한다
+            .a11yLabel(A11yLabels.SEARCH_GROUP_BY_BOOK_OF.format(book.title.stripBookSubtitle())),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BookCover(

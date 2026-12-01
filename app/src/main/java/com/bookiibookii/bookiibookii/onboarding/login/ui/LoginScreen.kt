@@ -21,15 +21,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 import com.bookiibookii.bookiibookii.ui.theme.Kakao
@@ -100,6 +107,7 @@ fun LoginScreen(
                     text = "로그인이 성공적으로 완료되었습니다",
                     style = BookiiBookiiTheme.typography.medium16,
                     color = Color.White,
+                    modifier = Modifier.a11yPolite(),
                 )
             } else if (!isLoading) {
                 // SNS 안내 문구
@@ -114,12 +122,14 @@ fun LoginScreen(
                     SnsLoginButton(
                         iconRes = R.drawable.ic_kakao,
                         backgroundColor = Kakao,
+                        label = A11yLabels.LOGIN_KAKAO,
                         onClick = onKakaoClick,
                     )
                     Spacer(Modifier.width(24.dp))
                     SnsLoginButton(
                         iconRes = R.drawable.ic_google,
                         backgroundColor = Color.White,
+                        label = A11yLabels.LOGIN_GOOGLE,
                         onClick = onGoogleClick,
                     )
                 }
@@ -143,6 +153,7 @@ fun LoginScreen(
 private fun SnsLoginButton(
     iconRes: Int,
     backgroundColor: Color,
+    label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -150,7 +161,8 @@ private fun SnsLoginButton(
         modifier = modifier
             .size(80.dp)
             .background(backgroundColor, CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .a11yLabel(label),
         contentAlignment = Alignment.Center,
     ) {
         Image(
@@ -171,42 +183,34 @@ private fun TermsNoticeText(
     val privacyLabel = "개인정보 처리방침"
     val fullText = "로그인하면 부키부키의 $termsLabel 및 $privacyLabel\n에 동의하게 됩니다."
 
+    // 두 링크는 LinkAnnotation 이라 시스템이 각각 링크로 읽고 누를 수 있다
+    val linkStyles = TextLinkStyles(style = SpanStyle(textDecoration = TextDecoration.Underline, color = Color.White))
     val annotatedString = buildAnnotatedString {
         val termsStart = fullText.indexOf(termsLabel)
         val privacyStart = fullText.indexOf(privacyLabel)
 
         append(fullText.substring(0, termsStart))
 
-        withStyle(SpanStyle(textDecoration = TextDecoration.Underline, color = Color.White)) {
-            pushStringAnnotation(tag = "TERMS", annotation = "TERMS")
+        withLink(LinkAnnotation.Clickable(tag = "TERMS", styles = linkStyles) { onTermsClick() }) {
             append(termsLabel)
-            pop()
         }
 
         append(fullText.substring(termsStart + termsLabel.length, privacyStart))
 
-        withStyle(SpanStyle(textDecoration = TextDecoration.Underline, color = Color.White)) {
-            pushStringAnnotation(tag = "PRIVACY", annotation = "PRIVACY")
+        withLink(LinkAnnotation.Clickable(tag = "PRIVACY", styles = linkStyles) { onPrivacyClick() }) {
             append(privacyLabel)
-            pop()
         }
 
         append(fullText.substring(privacyStart + privacyLabel.length))
     }
 
-    androidx.compose.foundation.text.ClickableText(
+    Text(
         text = annotatedString,
         style = BookiiBookiiTheme.typography.regular14.copy(
             color = Color.White,
             textAlign = TextAlign.Center,
         ),
         modifier = modifier,
-        onClick = { offset ->
-            annotatedString.getStringAnnotations(tag = "TERMS", start = offset, end = offset)
-                .firstOrNull()?.let { onTermsClick() }
-            annotatedString.getStringAnnotations(tag = "PRIVACY", start = offset, end = offset)
-                .firstOrNull()?.let { onPrivacyClick() }
-        },
     )
 }
 

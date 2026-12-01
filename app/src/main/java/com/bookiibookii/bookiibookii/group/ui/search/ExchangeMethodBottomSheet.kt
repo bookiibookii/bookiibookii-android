@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetBtnStyle
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetChip
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetTwoBtnShort
@@ -78,6 +79,7 @@ fun ExchangeMethodBottomSheet(
                     text = "교환 방식",
                     style = BookiiBookiiTheme.typography.semibold20,
                     color = BookiiBookiiTheme.colors.grey900,
+                    modifier = Modifier.a11yHeading(),
                 )
                 Text(
                     text = options[selectedIndex],

@@ -50,12 +50,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -79,12 +83,19 @@ fun TrackerCommentCoachMarkOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(CoachMarkDim)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) { advance() },
+            .background(CoachMarkDim),
     ) {
+        // 화면 어디를 눌러도 다음 단계. 아래 버튼과 같은 동작이라 접근성 트리에서는 빼고,
+        // 안내 문구가 이 클릭 하나로 묶이지 않도록 내용 뒤의 별도 층으로 둔다(터치는 그대로)
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .a11yHidden()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { advance() },
+        )
         AnimatedContent(
             targetState = currentStep,
             transitionSpec = {
@@ -124,6 +135,7 @@ fun TrackerCommentCoachMarkOverlay(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
+                        role = Role.Button,
                     ) { advance() },
                 contentAlignment = Alignment.Center,
             ) {
@@ -499,8 +511,10 @@ private val exampleComments = listOf(
 
 @Composable
 private fun ExampleCommentCard(modifier: Modifier = Modifier) {
+    // 예시용 가짜 댓글이라 읽지 않는다
     Column(
         modifier = modifier
+            .a11yHidden()
             .clip(RoundedCornerShape(20.dp))
             .background(Color.White)
             .padding(12.dp),
@@ -574,7 +588,12 @@ private fun ExampleCommentItem(comment: ExampleComment) {
 /** 3단계 인디케이터 – 활성 dot 크기 변화에 애니메이션 적용 */
 @Composable
 private fun TrackerCoachMarkStepIndicator(currentStep: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        modifier = Modifier.a11yLabel(
+            A11yLabels.PAGE_POSITION_OF.format(currentStep + 1, TRACKER_COACH_MARK_TOTAL_STEPS),
+        ),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         repeat(TRACKER_COACH_MARK_TOTAL_STEPS) { index ->
             val isActive = index == currentStep
             val width by animateDpAsState(

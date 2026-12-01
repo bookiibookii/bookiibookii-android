@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -33,6 +35,7 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.DateUtils
 import com.bookiibookii.bookiibookii.data.model.mypage.BookReviewSummaryDto
 import com.bookiibookii.bookiibookii.data.model.mypage.ReceivedMemberReviewDto
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.component.ExchangeTypeChip
 import com.bookiibookii.bookiibookii.ui.component.LocalOnProfileClick
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
@@ -60,9 +63,9 @@ internal fun WrittenReviewsSection(
             if (onArrowClick != null) {
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron),
-                    contentDescription = null,
+                    contentDescription = A11yLabels.VIEW_WRITTEN_REVIEWS,
                     tint = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = -1f }.clickable { onArrowClick() },
+                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = -1f }.clickable(role = Role.Button) { onArrowClick() },
                 )
             }
         }
@@ -105,6 +108,7 @@ private fun WrittenReviewCard(review: BookReviewSummaryDto) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { }
             .clip(RoundedCornerShape(20.dp))
             .background(BookiiBookiiTheme.colors.white)
             .padding(16.dp),
@@ -158,9 +162,9 @@ internal fun ReceivedReviewsSection(
             if (onArrowClick != null) {
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron),
-                    contentDescription = null,
+                    contentDescription = A11yLabels.VIEW_RECEIVED_REVIEWS,
                     tint = BookiiBookiiTheme.colors.grey900,
-                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = -1f }.clickable { onArrowClick() },
+                    modifier = Modifier.size(24.dp).graphicsLayer { scaleX = -1f }.clickable(role = Role.Button) { onArrowClick() },
                 )
             }
         }
@@ -205,6 +209,7 @@ private fun ReceivedReviewCard(review: ReceivedMemberReviewDto) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { }
             .clip(RoundedCornerShape(20.dp))
             .background(BookiiBookiiTheme.colors.white)
             .padding(16.dp),
@@ -216,6 +221,7 @@ private fun ReceivedReviewCard(review: ReceivedMemberReviewDto) {
                     modifier = Modifier.size(32.dp),
                     imageUrl = review.reviewerProfileUrl,
                     onClick = { onProfileClick(review.reviewerNickname) },
+                    contentDescription = A11yLabels.USER_PROFILE_OF.format(review.reviewerNickname),
                 )
                 Text(text = review.reviewerNickname, style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey800)
             }

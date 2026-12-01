@@ -4,7 +4,6 @@ import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.LocalOnProfileClick
@@ -41,6 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.data.model.mypage.ReceivedReviewItem
 import com.bookiibookii.bookiibookii.data.model.mypage.WrittenReviewItem
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.ExchangeTypeChip
 import com.bookiibookii.bookiibookii.ui.component.ReviewTypeChip
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -177,7 +183,7 @@ private fun ReviewTopBar(onBackClick: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             BookiiBackButton(onClick = onBackClick)
-            Text(text = "후기", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900)
+            Text(text = "후기", style = BookiiBookiiTheme.typography.medium20, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHeading())
             Box(modifier = Modifier.size(40.dp))
         }
         HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 1.dp)
@@ -186,7 +192,7 @@ private fun ReviewTopBar(onBackClick: () -> Unit) {
 
 @Composable
 private fun ReviewTabRow(selectedTab: ReviewTab, onTabSelected: (ReviewTab) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier = Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf(ReviewTab.WRITTEN to "작성한 후기", ReviewTab.RECEIVED to "받은 후기").forEach { (tab, label) ->
             val isSelected = tab == selectedTab
             Box(
@@ -196,7 +202,7 @@ private fun ReviewTabRow(selectedTab: ReviewTab, onTabSelected: (ReviewTab) -> U
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (isSelected) BookiiBookiiTheme.colors.uiMain else BookiiBookiiTheme.colors.white)
                     .then(if (!isSelected) Modifier.border(1.dp, BookiiBookiiTheme.colors.grey200, RoundedCornerShape(16.dp)) else Modifier)
-                    .clickable { onTabSelected(tab) },
+                    .selectable(selected = isSelected, role = Role.Tab) { onTabSelected(tab) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(text = label, style = BookiiBookiiTheme.typography.regular15, color = if (isSelected) BookiiBookiiTheme.colors.white else BookiiBookiiTheme.colors.grey900)
@@ -260,7 +266,12 @@ private fun BookReviewCard(review: WrittenReviewItem) {
     val displayDate = review.reviewedAt?.let { DateUtils.formatDate(it) } ?: ""
 
     Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(BookiiBookiiTheme.colors.white).padding(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { }
+            .clip(RoundedCornerShape(20.dp))
+            .background(BookiiBookiiTheme.colors.white)
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -304,7 +315,12 @@ private fun ReceivedReviewCard(review: ReceivedReviewItem) {
     val displayDate = review.reviewedAt?.let { DateUtils.formatDate(it) } ?: ""
 
     Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(BookiiBookiiTheme.colors.white).padding(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { }
+            .clip(RoundedCornerShape(20.dp))
+            .background(BookiiBookiiTheme.colors.white)
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -313,6 +329,7 @@ private fun ReceivedReviewCard(review: ReceivedReviewItem) {
                     imageUrl = review.reviewerProfileImageUrl,
                     modifier = Modifier.size(32.dp),
                     onClick = review.reviewerNickname?.let { nick -> { onProfileClick(nick) } },
+                    contentDescription = review.reviewerNickname?.let { A11yLabels.USER_PROFILE_OF.format(it) },
                 )
                 Text(review.reviewerNickname.orEmpty(), style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey800)
             }
@@ -329,7 +346,7 @@ private fun ReceivedReviewCard(review: ReceivedReviewItem) {
 
 @Composable
 private fun ReviewStarRating(rating: Double) {
-    Row {
+    Row(modifier = Modifier.semantics { contentDescription = A11yLabels.RATING_OF.format(ratingText(rating)) }) {
         for (i in 1..5) {
             val starValue = (rating - (i - 1)).coerceIn(0.0, 1.0)
             val isFull = starValue >= 0.75

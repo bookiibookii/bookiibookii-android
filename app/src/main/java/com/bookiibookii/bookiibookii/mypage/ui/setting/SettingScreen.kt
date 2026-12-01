@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -35,12 +36,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.common.openPrivacyPolicy
 import com.bookiibookii.bookiibookii.common.openTermsOfService
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -211,7 +217,7 @@ private fun SettingTopBar(onBackClick: () -> Unit) {
                 text = "설정",
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).a11yHeading(),
                 textAlign = TextAlign.Center,
             )
             Box(modifier = Modifier.size(40.dp))
@@ -249,7 +255,7 @@ private fun PushNotificationCard(pushEnabled: Boolean, onToggle: (Boolean) -> Un
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { },
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text("푸시 알림 받기", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
@@ -272,7 +278,7 @@ private fun IconSettingCard(
             .clip(RoundedCornerShape(16.dp))
             .background(BookiiBookiiTheme.colors.white)
             .border(1.dp, BookiiBookiiTheme.colors.grey100, RoundedCornerShape(16.dp))
-            .clickable { onClick() }
+            .clickable(role = Role.Button) { onClick() }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -314,7 +320,7 @@ private fun TextSettingCard(
             .clip(RoundedCornerShape(16.dp))
             .background(BookiiBookiiTheme.colors.white)
             .border(1.dp, BookiiBookiiTheme.colors.grey100, RoundedCornerShape(16.dp))
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button) { onClick() } else Modifier)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -350,10 +356,14 @@ private fun BookiiToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             .height(32.dp)
             .clip(androidx.compose.foundation.shape.CircleShape)
             .background(if (checked) colors.uiMain else colors.grey300)
-            .clickable(
+            .toggleable(
+                value = checked,
                 indication = null,
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-            ) { onCheckedChange(!checked) },
+                role = Role.Switch,
+                onValueChange = { onCheckedChange(it) },
+            )
+            .a11yLabel(A11yLabels.PUSH_NOTIFICATION),
     ) {
         Box(
             modifier = androidx.compose.ui.Modifier

@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -25,6 +27,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -66,6 +70,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.layout.heightIn
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.data.model.group.BookItem
 import com.bookiibookii.bookiibookii.group.model.ExchangeType
@@ -287,6 +297,7 @@ fun GroupEditorScreen(
                     text = submitError,
                     style = BookiiBookiiTheme.typography.regular14,
                     color = BookiiBookiiTheme.colors.uiPointRed,
+                    modifier = Modifier.a11yPolite(),
                 )
             }
             FooterButton(
@@ -321,7 +332,9 @@ private fun GroupEditorHeader(
                 text = title,
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .a11yHeading(),
             )
         }
         Box(
@@ -340,7 +353,12 @@ private fun FieldLabel(
     required: Boolean = false,
 ) {
     Row(
-        modifier = Modifier.padding(bottom = 8.dp),
+        // "*" 대신 "필수" 로 읽는다
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .semantics(mergeDescendants = true) {}
+            .a11yHeading()
+            .a11yState(if (required) A11yLabels.REQUIRED else null),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -354,6 +372,7 @@ private fun FieldLabel(
                 text = "*",
                 style = BookiiBookiiTheme.typography.medium16,
                 color = BookiiBookiiTheme.colors.uiMain,
+                modifier = Modifier.a11yHidden(),
             )
         }
     }
@@ -429,17 +448,17 @@ private fun BookSearchSection(
                         CircularProgressIndicator(
                             color = BookiiBookiiTheme.colors.uiMain,
                             strokeWidth = 2.dp,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(18.dp).a11yLabel(A11yLabels.LOADING),
                         )
                     }
                 } else {
                     Icon(
                         painter = painterResource(R.drawable.ic_search),
-                        contentDescription = "검색",
+                        contentDescription = A11yLabels.SEARCH,
                         tint = BookiiBookiiTheme.colors.grey500,
                         modifier = Modifier
                             .size(24.dp)
-                            .clickable { onSearchClick() },
+                            .clickable(role = Role.Button) { onSearchClick() },
                     )
                 }
                 BasicTextField(
@@ -463,7 +482,8 @@ private fun BookSearchSection(
                     // 다시 누르면 남아 있는 결과로 편다
                     modifier = Modifier
                         .weight(1f)
-                        .onFocusChanged { if (it.isFocused) onFieldFocused() else onDismissDropdown() },
+                        .onFocusChanged { if (it.isFocused) onFieldFocused() else onDismissDropdown() }
+                        .a11yLabel(A11yLabels.BOOK_SEARCH_INPUT),
                     decorationBox = { innerTextField ->
                         Box {
                             if (fieldValue.text.isEmpty()) {
@@ -479,11 +499,16 @@ private fun BookSearchSection(
                 )
                 Icon(
                     painter = painterResource(R.drawable.ic_x),
-                    contentDescription = "초기화",
+                    // 고른 책이 있으면 그 선택까지 지운다
+                    contentDescription = if (bookSelected) {
+                        A11yLabels.DELETE_OF.format(displayedQuery)
+                    } else {
+                        A11yLabels.CLEAR_TEXT
+                    },
                     tint = BookiiBookiiTheme.colors.black,
                     modifier = Modifier
                         .size(20.dp)
-                        .clickable { onClearClick() },
+                        .clickable(role = Role.Button) { onClearClick() },
                 )
             }
             if (showDropdown) {
@@ -518,7 +543,9 @@ private fun BookSearchSection(
                 text = error,
                 style = BookiiBookiiTheme.typography.regular14,
                 color = BookiiBookiiTheme.colors.uiPointRed,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .a11yPolite(),
             )
         } else if (hint != null) {
             // 텍스트만 채우고 목록에서 고르지 않으면 isbn13이 없어 제출 버튼이 계속 비활성이다
@@ -526,7 +553,9 @@ private fun BookSearchSection(
                 text = hint,
                 style = BookiiBookiiTheme.typography.regular14,
                 color = BookiiBookiiTheme.colors.grey600,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .a11yPolite(),
             )
         }
     }
@@ -557,7 +586,8 @@ private fun GroupNameSection(
                     color = BookiiBookiiTheme.colors.grey300,
                     shape = BookiiBookiiTheme.shape.round16,
                 )
-                .padding(16.dp),
+                .padding(16.dp)
+                .a11yLabel(A11yLabels.GROUP_NAME_INPUT),
             decorationBox = { innerTextField ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -575,11 +605,11 @@ private fun GroupNameSection(
                     }
                     Icon(
                         painter = painterResource(R.drawable.ic_x),
-                        contentDescription = null,
+                        contentDescription = A11yLabels.CLEAR_TEXT,
                         tint = BookiiBookiiTheme.colors.black,
                         modifier = Modifier
                             .size(20.dp)
-                            .clickable { onValueChange("") },
+                            .clickable(role = Role.Button) { onValueChange("") },
                     )
                 }
             },
@@ -596,7 +626,9 @@ private fun ExchangeTypeSection(
     Column {
         FieldLabel(text = "교환 유형", required = true)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ExchangeTypeCard(
@@ -651,7 +683,7 @@ private fun ExchangeTypeCard(
             .clip(shape)
             .background(containerColor)
             .border(width = 1.dp, color = borderColor, shape = shape)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(16.dp),
         // 디자인: 텍스트 왼끝정렬 + 텍스트간 세로간격 2 + height hug(내용 높이만큼)
         horizontalAlignment = Alignment.Start,
@@ -708,7 +740,7 @@ private fun ManageAddressLink(
         style = BookiiBookiiTheme.typography.regular14,
         color = BookiiBookiiTheme.colors.grey400,
         textDecoration = TextDecoration.Underline,
-        modifier = Modifier.clickable { onManageAddress(tradeType) },
+        modifier = Modifier.clickable(role = Role.Button) { onManageAddress(tradeType) },
     )
 }
 
@@ -739,7 +771,7 @@ private fun AddressEmpty(
                     color = BookiiBookiiTheme.colors.grey300,
                     shape = BookiiBookiiTheme.shape.round16,
                 )
-                .clickable { onManageAddress(tradeType) }
+                .clickable(role = Role.Button) { onManageAddress(tradeType) }
                 .padding(16.dp),
         ) {
             Text(
@@ -785,7 +817,9 @@ private fun ReadingPeriodSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(bottom = 8.dp)
+                .semantics(mergeDescendants = true) {}
+                .a11yHeading(),
             // 디자인: 값("14일")을 제목 옆이 아니라 행 오른쪽 끝에 정렬
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
@@ -810,8 +844,11 @@ private fun ReadingPeriodSection(
                 selectedIndex = selectedIndex,
                 onSelect = onSelect,
             )
+            // 접근성은 이 라벨 줄을 선택지로 쓰고, 위 트랙의 점은 숨긴다
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectableGroup(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 periods.forEachIndexed { index, days ->
@@ -829,10 +866,14 @@ private fun ReadingPeriodSection(
                         } else {
                             BookiiBookiiTheme.colors.grey400
                         },
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) { onSelect(index) },
+                        modifier = Modifier
+                            .selectable(
+                                selected = isSelected,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.RadioButton,
+                            ) { onSelect(index) }
+                            .a11yLabel(A11yLabels.READING_PERIOD_OF.format(days)),
                     )
                 }
             }
@@ -850,9 +891,11 @@ private fun ReadingPeriodTrack(
 ) {
     val dotSize = 16.dp
     BoxWithConstraints(
+        // 아래 라벨 줄과 같은 선택지라 트리에서 뺀다(터치는 그대로)
         modifier = Modifier
             .fillMaxWidth()
-            .height(dotSize),
+            .height(dotSize)
+            .a11yHidden(),
     ) {
         val trackLength = maxWidth - dotSize
         val fraction = if (count <= 1) {
@@ -946,7 +989,8 @@ private fun GroupRuleSection(
                         color = BookiiBookiiTheme.colors.grey200,
                         shape = BookiiBookiiTheme.shape.round20,
                     )
-                    .clickable(enabled = !expanded) { expanded = true }
+                    .clickable(enabled = !expanded, role = Role.Button) { expanded = true }
+                    .a11yState(if (expanded) A11yLabels.EXPANDED else A11yLabels.COLLAPSED)
                     .padding(start = 20.dp, end = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1000,7 +1044,10 @@ private fun GroupRuleSection(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
+                                    .selectable(
+                                        selected = style == selectedRule,
+                                        role = Role.RadioButton,
+                                    ) {
                                         onRuleSelect(style)
                                         expanded = false
                                     }
@@ -1061,7 +1108,7 @@ private fun GroupRuleSection(
                         color = BookiiBookiiTheme.colors.grey200,
                         shape = BookiiBookiiTheme.shape.round20,
                     )
-                    .clickable { onAddCustomRule() }
+                    .clickable(role = Role.Button) { onAddCustomRule() }
                     .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1117,7 +1164,9 @@ private fun CustomRuleRow(
                 color = BookiiBookiiTheme.colors.grey900,
             ),
             cursorBrush = SolidColor(BookiiBookiiTheme.colors.uiMain),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .a11yLabel(A11yLabels.GROUP_RULE_INPUT),
             decorationBox = { innerTextField ->
                 Box {
                     if (value.isEmpty()) {
@@ -1133,11 +1182,16 @@ private fun CustomRuleRow(
         )
         Icon(
             painter = painterResource(R.drawable.ic_x),
-            contentDescription = "규칙 삭제",
+            // 규칙 행이 여러 개일 수 있어 내용을 넣는다. 비어 있으면 "규칙 삭제"
+            contentDescription = if (value.isBlank()) {
+                A11yLabels.DELETE_RULE
+            } else {
+                A11yLabels.DELETE_OF.format(value)
+            },
             tint = BookiiBookiiTheme.colors.grey500,
             modifier = Modifier
                 .size(24.dp)
-                .clickable { onRemove() },
+                .clickable(role = Role.Button) { onRemove() },
         )
     }
 }
@@ -1167,7 +1221,8 @@ private fun GroupIntroSection(
                     color = BookiiBookiiTheme.colors.grey200,
                     shape = BookiiBookiiTheme.shape.round20,
                 )
-                .padding(20.dp),
+                .padding(20.dp)
+                .a11yLabel(A11yLabels.GROUP_INTRODUCTION_INPUT),
             decorationBox = { innerTextField ->
                 Box(
                     modifier = Modifier.fillMaxSize(),

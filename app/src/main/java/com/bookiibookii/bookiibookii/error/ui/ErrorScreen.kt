@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.error.model.ErrorType
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.FooterButton
 import com.bookiibookii.bookiibookii.ui.component.FooterButtonStyle
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -98,7 +99,9 @@ fun ErrorScreen(
                 style = BookiiBookiiTheme.typography.medium18,
                 color = BookiiBookiiTheme.colors.grey900,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 20.dp),
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .a11yHeading(),
             )
 
             if (desc != null) {

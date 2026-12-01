@@ -16,12 +16,14 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.imageLoader
 import coil.request.ImageRequest
 import com.bookiibookii.bookiibookii.R
+import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -50,9 +52,17 @@ fun ProfilePlaceholder(
     innerStroke: Boolean = false,
     imageLoader: coil.ImageLoader? = null,
     onClick: (() -> Unit)? = null,
+    // 누를 수 있을 때 읽을 이름. 보통 A11yLabels.USER_PROFILE_OF.format(닉네임)
+    contentDescription: String? = null,
 ) {
     val context = LocalContext.current
-    val clickableModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    val clickableModifier = if (onClick != null) {
+        Modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (contentDescription != null) Modifier.a11yLabel(contentDescription) else Modifier)
+    } else {
+        Modifier
+    }
     Box(modifier = modifier.clip(ProfileSquircleShape).then(clickableModifier)) {
         // 배경 placeholder — 항상 깔아둠. AsyncImage 로딩 전/실패 시 노출
         Image(

@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +50,11 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.tracker.model.TrackerProfileItem
 import com.bookiibookii.bookiibookii.tracker.model.TrackerStepLabelStyle
 import com.bookiibookii.bookiibookii.tracker.ui.component.TrackerBookCover
+import com.bookiibookii.bookiibookii.tracker.ui.component.dDayA11y
+import com.bookiibookii.bookiibookii.tracker.ui.component.readingProgressA11y
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
+import com.bookiibookii.bookiibookii.ui.a11y.a11yState
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetBtnStyle
 import com.bookiibookii.bookiibookii.ui.component.BottomSheetTwoBtnShort
@@ -171,6 +179,7 @@ private fun TrackerDetailHeader(
                 style = BookiiBookiiTheme.typography.medium20,
                 color = BookiiBookiiTheme.colors.grey900,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.a11yHeading(),
             )
             BookiiBackButton(
                 onClick = onBackClick,
@@ -184,6 +193,7 @@ private fun TrackerDetailHeader(
             ) {
                 IconCircleButton(
                     iconRes = R.drawable.ic_message,
+                    contentDescription = A11yLabels.MESSAGE,
                     onClick = onMessageClick,
                 )
                 // 미트볼 + 더보기 드롭다운
@@ -192,7 +202,9 @@ private fun TrackerDetailHeader(
                     val popupOffsetY = with(LocalDensity.current) { 60.dp.roundToPx() }
                     IconCircleButton(
                         iconRes = R.drawable.ic_meetball,
+                        contentDescription = A11yLabels.MORE_MENU,
                         onClick = { expanded = true },
+                        stateDescription = if (expanded) A11yLabels.EXPANDED else A11yLabels.COLLAPSED,
                     )
                     if (expanded) {
                         Popup(
@@ -231,20 +243,23 @@ private fun TrackerDetailHeader(
 @Composable
 private fun IconCircleButton(
     iconRes: Int,
+    contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     iconSize: Dp = 32.dp,
+    stateDescription: String? = null,
 ) {
     Box(
         modifier = modifier
             .size(40.dp)
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .a11yState(stateDescription),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(id = iconRes),
-            contentDescription = null,
+            contentDescription = contentDescription,
             modifier = Modifier.size(iconSize),
             tint = Color.Unspecified,
         )
@@ -316,6 +331,7 @@ private fun DDayChip(text: String) {
             text = text,
             style = BookiiBookiiTheme.typography.medium11,
             color = BookiiBookiiTheme.colors.grey700,
+            modifier = Modifier.dDayA11y(text),
         )
     }
 }
@@ -336,6 +352,9 @@ private fun StatusProgressBar(
     }
     val safePos = position.coerceIn(1, 4)
     Row(
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = A11yLabels.STEP_POSITION_OF.format(safePos, 4, currentStepLabel)
+        },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -409,7 +428,7 @@ private fun ProfileColumn(
     showProgress: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
+    Box(modifier = modifier.readingProgressA11y(profile, showProgress)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
