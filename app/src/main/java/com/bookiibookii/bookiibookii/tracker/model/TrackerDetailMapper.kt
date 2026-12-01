@@ -22,7 +22,7 @@ fun TrackerDetailResDTO.toUiState(): TrackerDetailUiState {
         currentStepLabelStyle = currentStepStatus.toPhaseStyle(),
         currentStepPosition = currentStepStatus.toPhasePosition(),
         myProfile = myBook.toProfile()
-            .copy(progressLabelOverride = progressTextOverride(displayStatus, isMine = true)),
+            .copy(progressLabelOverride = progressTextOverride(displayStatus, isMine = true), isMe = true),
         partnerProfile = partnerBook.toProfile()
             .copy(progressLabelOverride = progressTextOverride(displayStatus, isMine = false)),
         exchangeLabel = tradeType.toExchangeLabel(),

@@ -10,6 +10,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 
 // 접근성 Modifier 도우미. 라벨 문구는 A11yLabels 상수를 넘긴다.
 //
@@ -19,6 +21,12 @@ import androidx.compose.ui.semantics.stateDescription
 
 /** 이 요소의 읽기 이름. 클릭 요소에 붙이면 안쪽 글자 대신 이 라벨을 읽는다. */
 fun Modifier.a11yLabel(label: String): Modifier = semantics { contentDescription = label }
+
+/**
+ * 보이는 글자는 그대로 두고 읽을 글자만 바꾼다. 안쪽 글자 여러 개("3" "/10 개")도 이 한 줄로 바뀐다.
+ * 분수 · 약어를 형식 라벨로 풀어 읽힐 때 쓴다. 묶인 부모 안에서도 다른 글자와 이어 읽힌다.
+ */
+fun Modifier.a11yText(spoken: String): Modifier = clearAndSetSemantics { text = AnnotatedString(spoken) }
 
 /** 이 요소와 안쪽 전부를 접근성 트리에서 뺀다(장식 · 바깥 어두운 영역 등). */
 fun Modifier.a11yHidden(): Modifier = clearAndSetSemantics { }

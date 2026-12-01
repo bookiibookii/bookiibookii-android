@@ -35,6 +35,7 @@ import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.notification.model.KeywordUiModel
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
@@ -140,7 +141,7 @@ private fun KeywordInputSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)
-                .semantics(mergeDescendants = true) { },
+                .a11yText(A11yLabels.KEYWORD_COUNT_OF.format(count, maxCount)),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(

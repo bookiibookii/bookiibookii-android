@@ -97,9 +97,9 @@ private fun TrackerDirectMeetingPlaceDialogContent(
         ) {
             val title = "어디서 만날까요?"
             Row(
-                // 단계 칩 "2/3" 과 제목을 한 제목으로 읽는다
+                // 단계 칩 "2/3" 과 제목을 한 제목으로 읽는다(단계 이름은 화면에 없어 상수로 넣는다)
                 modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = A11yLabels.STEP_POSITION_OF.format(2, 3, title)
+                    contentDescription = listOf(A11yLabels.STEP_POSITION_OF.format(2, 3, A11yLabels.STEP_MEETING_PLACE), title).joinToString(", ")
                     heading()
                 },
                 verticalAlignment = Alignment.CenterVertically,

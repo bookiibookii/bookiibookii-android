@@ -49,6 +49,7 @@ import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -383,8 +384,13 @@ private fun LibraryFilterBar(
                 tint = BookiiBookiiTheme.colors.grey900,
                 modifier = Modifier.size(24.dp),
             )
-            Text(text = "$bookCount", style = BookiiBookiiTheme.typography.medium16, color = BookiiBookiiTheme.colors.grey900)
-            Text(text = "권", style = BookiiBookiiTheme.typography.regular16, color = BookiiBookiiTheme.colors.grey900)
+            Text(
+                text = "$bookCount",
+                style = BookiiBookiiTheme.typography.medium16,
+                color = BookiiBookiiTheme.colors.grey900,
+                modifier = Modifier.a11yText(A11yLabels.BOOK_TOTAL_OF.format(bookCount)),
+            )
+            Text(text = "권", style = BookiiBookiiTheme.typography.regular16, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yHidden())
         }
 
         Row(

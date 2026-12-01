@@ -47,6 +47,7 @@ import com.bookiibookii.bookiibookii.onboarding.steps.model.BookSearchState
 import com.bookiibookii.bookiibookii.onboarding.steps.ui.component.LifeBookSearchDialog
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.common.GroupTagMapper
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
@@ -71,7 +72,7 @@ internal fun RepresentativeBookSection(
                 border = BorderStroke(1.dp, BookiiBookiiTheme.colors.grey200),
                 color = BookiiBookiiTheme.colors.white,
             ) {
-                Text(text = "${books.size}/7권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                Text(text = "${books.size}/7권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).a11yText(A11yLabels.BOOK_COUNT_OF.format(books.size, 7)))
             }
             Spacer(modifier = Modifier.weight(1f))
             Surface(shape = RoundedCornerShape(8.dp), color = BookiiBookiiTheme.colors.grey200, modifier = Modifier.clickable(role = Role.Button) { onEditClick() }.a11yLabel(A11yLabels.EDIT_OF.format("대표 책"))) {
@@ -127,7 +128,7 @@ internal fun LifeBookSection(
                 border = BorderStroke(1.dp, BookiiBookiiTheme.colors.grey200),
                 color = BookiiBookiiTheme.colors.white,
             ) {
-                Text(text = "${lifeBooks.size}/3권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                Text(text = "${lifeBooks.size}/3권", style = BookiiBookiiTheme.typography.regular11, color = BookiiBookiiTheme.colors.grey700, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).a11yText(A11yLabels.BOOK_COUNT_OF.format(lifeBooks.size, 3)))
             }
         }
         Spacer(modifier = Modifier.height(12.dp))

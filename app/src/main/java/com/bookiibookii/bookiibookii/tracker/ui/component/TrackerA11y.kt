@@ -3,7 +3,6 @@ package com.bookiibookii.bookiibookii.tracker.ui.component
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
@@ -24,19 +23,17 @@ internal fun dDayA11yLabel(text: String): String {
 internal fun Modifier.dDayA11y(text: String): Modifier =
     clearAndSetSemantics { this.text = AnnotatedString(dDayA11yLabel(text)) }
 
-// 프로필 칸(닉네임 · 책 · 진행률)을 한 번에 읽을 라벨. 진행률을 숨기는 상태면 null(안쪽 글자를 그대로 묶어 읽음).
-internal fun TrackerProfileItem.readingProgressA11yLabel(showProgress: Boolean): String? {
-    if (!showProgress) return null
+// 프로필 칸(읽는 사람 · 책 · 진행률)을 한 번에 읽을 라벨. 진행률을 숨기는 단계면 사람과 책만 읽는다.
+internal fun TrackerProfileItem.readingProgressA11yLabel(showProgress: Boolean): String {
+    val reader = if (isMe) A11yLabels.ME else A11yLabels.PERSON_OF.format(nickname)
+    val title = bookTitle.stripBookSubtitle()
+    if (!showProgress) return A11yLabels.READING_BOOK_OF.format(reader, title)
     val progress = progressLabelOverride ?: "$progressPercent%"
-    return A11yLabels.READING_PROGRESS_OF.format(nickname, bookTitle.stripBookSubtitle(), progress)
+    return A11yLabels.READING_PROGRESS_OF.format(reader, title, progress)
 }
 
-// 프로필 칸을 한 노드로 묶는다. 진행률을 보여주면 READING_PROGRESS_OF 로 읽고, 아니면 안쪽 글자를 이어 읽는다.
+// 프로필 칸을 한 노드로 묶고 READING_PROGRESS_OF(진행률을 숨기는 단계면 READING_BOOK_OF)로 읽는다.
 internal fun Modifier.readingProgressA11y(profile: TrackerProfileItem, showProgress: Boolean): Modifier {
     val label = profile.readingProgressA11yLabel(showProgress)
-    return if (label != null) {
-        clearAndSetSemantics { contentDescription = label }
-    } else {
-        semantics(mergeDescendants = true) { }
-    }
+    return clearAndSetSemantics { contentDescription = label }
 }

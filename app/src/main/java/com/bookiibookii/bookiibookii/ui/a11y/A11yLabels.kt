@@ -62,6 +62,7 @@ object A11yLabels {
     const val OPEN_TERMS = "서비스 약관 보기"
     const val OPEN_PRIVACY_POLICY = "개인정보 처리방침 보기"
     const val APP_NAME = "부키부키"
+    const val REPRESENTATIVE_BOOKS = "나를 대표하는 책"
 
     // ── 기능별 동작 ────────────────────────────────────────────
     const val BOOKMARK = "북마크"
@@ -111,6 +112,9 @@ object A11yLabels {
     const val PICKER_YEAR = "연도"
     const val PICKER_MONTH = "월"
     const val PICKER_DAY = "일"
+    const val STEP_MEETING_TIME = "약속 일시"
+    const val STEP_MEETING_PLACE = "약속 장소"
+    const val STEP_MEETING_CONFIRM = "약속 확인"
 
     // ── 상태 문구 (stateDescription) — 시스템에 없는 상태만 ──────
     const val BOOKMARKED = "북마크됨"
@@ -118,6 +122,8 @@ object A11yLabels {
     const val HAS_NEW_NOTIFICATION = "새 알림 있음"
     const val REQUIRED = "필수"
     const val TODAY = "오늘"
+    const val DISABLED = "사용 중지됨"
+    const val LOADING = "불러오는 중"
     const val NEW_POST = "새 글"
     const val EXPANDED = "펼쳐짐"
     const val COLLAPSED = "접힘"
@@ -125,7 +131,12 @@ object A11yLabels {
     const val ORIGINAL_END_DATE = "기존 종료일"
 
     // ── 형식 라벨 ──────────────────────────────────────────────
+    // 사람 이름이 들어가는 형식 라벨의 이름 인자: 본인이면 ME, 아니면 PERSON_OF.format(닉네임)
+    const val PERSON_OF = "%s님"
+    const val ME = "나"
     const val USER_PROFILE_OF = "%s님 프로필"
+    const val ACCEPT_REQUEST_OF = "%s님 요청 수락"
+    const val REJECT_REQUEST_OF = "%s님 요청 거절"
     const val RATING_OF = "별점 %s점"
     const val DATE_OF = "%1\$d월 %2\$d일"
     const val HOUR_OF = "%d시"
@@ -139,10 +150,17 @@ object A11yLabels {
     const val PAGE_POSITION_OF = "%2\$d장 중 %1\$d번째"
     const val MEMBER_COUNT_OF = "%2\$d명 중 %1\$d명"
     const val CHARACTER_COUNT_OF = "%2\$d자 중 %1\$d자"
+    const val KEYWORD_COUNT_OF = "키워드 %2\$d개 중 %1\$d개"
+    const val BOOK_COUNT_OF = "%2\$d권 중 %1\$d권"
+    const val BOOK_TOTAL_OF = "%d권"
+    const val REMAINING_TIME_OF = "%1\$d시간 %2\$d분"
+    const val REMAINING_MINUTES_OF = "%d분"
+    const val SEARCH_GROUP_BY_BOOK_OF = "%s 그룹 찾기"
     const val BOOK_DETAIL_OF = "%s 상세"
     const val READING_CARD_OF = "%s님의 독서카드"
-    const val GROUP_CARD_OF = "%1\$s 그룹, 책 %2\$s, 예상 독서 기간 %3\$d일"
-    const val READING_PROGRESS_OF = "%1\$s님, %2\$s, 진행률 %3\$s"
+    const val GROUP_CARD_OF = "%1\$s, 책 %2\$s, 예상 독서 기간 %3\$d일"
+    const val READING_PROGRESS_OF = "%1\$s, %2\$s, 진행률 %3\$s"
+    const val READING_BOOK_OF = "%1\$s, %2\$s"
     const val TRACKER_DETAIL_OF = "%s 교환 현황"
 
     // ── 입력칸 이름 — 명사만, "입력" 을 붙이지 않는다 ─────────────

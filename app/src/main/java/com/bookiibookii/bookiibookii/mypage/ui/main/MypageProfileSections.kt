@@ -42,6 +42,7 @@ import com.bookiibookii.bookiibookii.data.model.mypage.UserBookDto
 import com.bookiibookii.bookiibookii.mypage.ui.detail.verticalRotation
 import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.component.ProfilePlaceholder
 import com.bookiibookii.bookiibookii.common.stripBookSubtitle
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
@@ -199,7 +200,7 @@ internal fun MottoSection(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "${editText.length}/100", style = BookiiBookiiTheme.typography.regular12, color = BookiiBookiiTheme.colors.grey500)
+                    Text(text = "${editText.length}/100", style = BookiiBookiiTheme.typography.regular12, color = BookiiBookiiTheme.colors.grey500, modifier = Modifier.a11yText(A11yLabels.CHARACTER_COUNT_OF.format(editText.length, 100)))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
                             onClick = onCancelClick,
@@ -267,7 +268,7 @@ internal fun RepresentativeBooksSection(books: List<UserBookDto>, sectionTitle: 
                         .border(1.dp, BookiiBookiiTheme.colors.grey200, RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
-                    Text(text = "${books.size}/7권", style = BookiiBookiiTheme.typography.medium11, color = BookiiBookiiTheme.colors.grey900)
+                    Text(text = "${books.size}/7권", style = BookiiBookiiTheme.typography.medium11, color = BookiiBookiiTheme.colors.grey900, modifier = Modifier.a11yText(A11yLabels.BOOK_COUNT_OF.format(books.size, 7)))
                 }
             }
             if (onArrowClick != null) {

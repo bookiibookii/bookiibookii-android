@@ -56,6 +56,7 @@ import com.bookiibookii.bookiibookii.ui.a11y.a11yHidden
 import com.bookiibookii.bookiibookii.ui.a11y.a11yLabel
 import com.bookiibookii.bookiibookii.ui.a11y.a11yPolite
 import com.bookiibookii.bookiibookii.ui.a11y.a11yState
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.component.showCustomToast
 import com.bookiibookii.bookiibookii.onboarding.login.TokenManager
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
@@ -530,6 +531,7 @@ private fun AddCardField(
                     text = "${value.length}/$maxLength",
                     style = BookiiBookiiTheme.typography.regular14,
                     color = BookiiBookiiTheme.colors.grey400,
+                    modifier = Modifier.a11yText(A11yLabels.CHARACTER_COUNT_OF.format(value.length, maxLength)),
                 )
             }
         }

@@ -24,6 +24,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.data.model.group.GroupItem
 import com.bookiibookii.bookiibookii.home.ui.component.HomeGroupCard
+import com.bookiibookii.bookiibookii.ui.a11y.A11yLabels
+import com.bookiibookii.bookiibookii.ui.a11y.a11yText
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -47,7 +49,7 @@ internal fun LazyListScope.homeAppliedContent(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .height(20.dp)
-                        .semantics(mergeDescendants = true) { },
+                        .a11yText(A11yLabels.BOOK_TOTAL_OF.format(appliedGroups.size)),
                 ) {
                     Text(
                         text = appliedGroups.size.toString(),

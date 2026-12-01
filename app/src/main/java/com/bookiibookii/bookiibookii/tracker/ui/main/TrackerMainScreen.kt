@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -154,9 +155,12 @@ private fun TrackerNotificationCard(
                     color = BookiiBookiiTheme.colors.uiMainSub,
                     modifier = Modifier.dDayA11y(item.dDay),
                 )
+                val (bannerBody, bannerSpoken) = rememberBannerBody(item)
                 Text(
-                    text = rememberBannerBody(item),
+                    text = bannerBody,
                     style = BookiiBookiiTheme.typography.regular18,
+                    // 카운트다운은 초까지 바뀌므로 읽을 때는 시간 · 분까지만 읽는다
+                    modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(bannerSpoken) },
                 )
                 Text(
                     text = item.subText,
@@ -191,6 +195,19 @@ private fun formatRemainingTime(totalSeconds: Long): String {
     }
     return "%02d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
 }
+
+// 접근성용 남은 시간: 하루 이상은 화면과 같은 "N일", 그 아래는 시간 · 분만(초는 읽지 않는다)
+private fun formatRemainingTimeA11y(totalSeconds: Long): String {
+    val s = totalSeconds.coerceAtLeast(0)
+    if (s >= SECONDS_PER_DAY) return formatRemainingTime(s)
+    val hours = (s / 3600).toInt()
+    val minutes = ((s % 3600) / 60).toInt()
+    return if (hours > 0) {
+        A11yLabels.REMAINING_TIME_OF.format(hours, minutes)
+    } else {
+        A11yLabels.REMAINING_MINUTES_OF.format(minutes)
+    }
+}
     
 // 조사 첫 글자 → (받침 있을 때 form, 받침 없을 때 form)
 private val JOSA_FORMS = mapOf(
@@ -212,8 +229,9 @@ private fun correctJosa(text: String, prevValue: String?): String {
 
 // titleTemplate의 {bookTitle}/{nickname}/{remainingTime}를 실제 값으로 치환한
 // API 재조회 없이 remainingSeconds를 매초 깎아 화면에서만 갱신
+// 반환: (화면에 그릴 글, 접근성으로 읽을 글)
 @Composable
-private fun rememberBannerBody(item: TrackerNotificationItem): AnnotatedString {
+private fun rememberBannerBody(item: TrackerNotificationItem): Pair<AnnotatedString, String> {
     val hasTimer = remember(item.template) { item.template.contains("{remainingTime}") }
     var seconds by remember(item.groupId, item.remainingSeconds) {
         mutableStateOf(item.remainingSeconds)
@@ -227,7 +245,30 @@ private fun rememberBannerBody(item: TrackerNotificationItem): AnnotatedString {
     }
     val emphasis = BookiiBookiiTheme.colors.grey900
     val normal = BookiiBookiiTheme.colors.grey700
-    return remember(item.template, item.nickname, item.bookTitle, seconds, emphasis, normal) {
+    // 읽을 글은 분 단위로만 바뀌게 해서 초마다 다시 만들지 않는다
+    val spokenSeconds = if (seconds >= SECONDS_PER_DAY) seconds else seconds / 60 * 60
+    val spoken = remember(item.template, item.nickname, item.bookTitle, spokenSeconds) {
+        val sb = StringBuilder()
+        var last = 0
+        var prevValue: String? = null
+        for (match in BANNER_TOKEN_REGEX.findAll(item.template)) {
+            if (match.range.first > last) {
+                sb.append(correctJosa(item.template.substring(last, match.range.first), prevValue))
+                prevValue = null
+            }
+            val value = when (match.groupValues[1]) {
+                "nickname" -> item.nickname
+                "bookTitle" -> item.bookTitle
+                else -> formatRemainingTimeA11y(spokenSeconds)
+            }
+            sb.append(value)
+            prevValue = value
+            last = match.range.last + 1
+        }
+        if (last < item.template.length) sb.append(correctJosa(item.template.substring(last), prevValue))
+        sb.toString()
+    }
+    val body = remember(item.template, item.nickname, item.bookTitle, seconds, emphasis, normal) {
         buildAnnotatedString {
             var last = 0
             var prevValue: String? = null  // 직전 토큰 값(조사 보정용)
@@ -255,6 +296,7 @@ private fun rememberBannerBody(item: TrackerNotificationItem): AnnotatedString {
             }
         }
     }
+    return body to spoken
 }
 
 @Composable
