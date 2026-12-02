@@ -22,7 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bookiibookii.bookiibookii.ui.a11y.a11yHeading
 import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
-import com.bookiibookii.bookiibookii.ui.component.DaumAddressWebView
+import com.bookiibookii.bookiibookii.ui.component.PostcodeWebView
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -70,7 +70,7 @@ fun AddressSearchScreen(onBackClick: () -> Unit) {
                 )
             }
         } else {
-            DaumAddressWebView(
+            PostcodeWebView(
                 onResult = { _, _ -> },
                 onBack = onBackClick,
                 modifier = Modifier.weight(1f),

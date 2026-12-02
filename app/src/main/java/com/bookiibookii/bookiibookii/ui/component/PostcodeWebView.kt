@@ -13,7 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 
-private val DAUM_POSTCODE_HTML = """
+private val POSTCODE_HTML = """
 <!DOCTYPE html>
 <html>
 <head>
@@ -25,11 +25,11 @@ private val DAUM_POSTCODE_HTML = """
 </head>
 <body>
     <div id="layer" style="display:none; position:fixed; overflow:hidden; z-index:1; -webkit-overflow-scrolling:touch;"></div>
-    <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script>
-        function execDaumPostcode() {
+        function execPostcode() {
             var layer = document.getElementById('layer');
-            new daum.Postcode({
+            new kakao.Postcode({
                 oncomplete: function(data) {
                     window.Android.onAddressSelected(data.address, data.zonecode);
                 },
@@ -50,7 +50,7 @@ private val DAUM_POSTCODE_HTML = """
 
 @SuppressLint("JavascriptInterface")
 @Composable
-fun DaumAddressWebView(
+fun PostcodeWebView(
     onResult: (address: String, zipCode: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -81,10 +81,10 @@ fun DaumAddressWebView(
                 addJavascriptInterface(bridge, "Android")
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView, url: String) {
-                        view.loadUrl("javascript:execDaumPostcode();")
+                        view.loadUrl("javascript:execPostcode();")
                     }
                 }
-                loadDataWithBaseURL("https://daum.net", DAUM_POSTCODE_HTML, "text/html", "UTF-8", null)
+                loadDataWithBaseURL("https://t1.kakaocdn.net", POSTCODE_HTML, "text/html", "UTF-8", null)
             }
         },
     )
