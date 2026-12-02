@@ -46,7 +46,7 @@ import com.bookiibookii.bookiibookii.ui.component.BookiiBackButton
 import com.bookiibookii.bookiibookii.ui.component.CardButton
 import com.bookiibookii.bookiibookii.ui.component.CardButtonStyle
 import com.bookiibookii.bookiibookii.ui.component.CloseButton
-import com.bookiibookii.bookiibookii.ui.component.DaumAddressWebView
+import com.bookiibookii.bookiibookii.ui.component.PostcodeWebView
 import com.bookiibookii.bookiibookii.ui.preview.BookiiPreview
 import com.bookiibookii.bookiibookii.ui.theme.BookiiBookiiTheme
 
@@ -322,7 +322,7 @@ private fun AddressDetailInputBox(
     }
 }
 
-// 우편번호 검색 (Daum) 풀스크린 다이얼로그
+// 우편번호 검색 (카카오) 풀스크린 다이얼로그
 @Composable
 private fun AddressSearchDialog(
     onResult: (address: String, zipCode: String) -> Unit,
@@ -366,7 +366,7 @@ private fun AddressSearchDialog(
                 Spacer(modifier = Modifier.size(40.dp))
             }
             HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 0.5.dp)
-            DaumAddressWebView(
+            PostcodeWebView(
                 onResult = onResult,
                 onBack = onDismiss,
                 modifier = Modifier.weight(1f),

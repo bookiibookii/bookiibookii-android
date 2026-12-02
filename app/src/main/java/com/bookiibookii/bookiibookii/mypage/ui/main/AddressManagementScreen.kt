@@ -64,7 +64,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.bookiibookii.bookiibookii.R
 import com.bookiibookii.bookiibookii.data.model.location.DeliveryAddress
-import com.bookiibookii.bookiibookii.ui.component.DaumAddressWebView
+import com.bookiibookii.bookiibookii.ui.component.PostcodeWebView
 import com.bookiibookii.bookiibookii.data.model.location.DeliveryAddressRequest
 import com.bookiibookii.bookiibookii.data.model.location.ExchangeAddress
 import com.bookiibookii.bookiibookii.data.model.location.ExchangeAddressRequest
@@ -854,7 +854,7 @@ private fun AddressSearchDialog(
                 Spacer(modifier = Modifier.size(40.dp))
             }
             HorizontalDivider(color = BookiiBookiiTheme.colors.grey200, thickness = 1.dp)
-            DaumAddressWebView(
+            PostcodeWebView(
                 onResult = onResult,
                 onBack = onDismiss,
                 modifier = Modifier.weight(1f),
